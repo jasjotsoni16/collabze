@@ -17,4 +17,24 @@ docs/       Brief, ADRs, diagrams
 ```
 
 ## Running locally
-Setup instructions will be added at the end of Phase 1.
+Needs JDK 21, Node 26 LTS and a free [Neon](https://neon.tech) project with `dev` and `test` branches. No Docker, no local Postgres.
+
+**Backend** (http://localhost:8080, Swagger at `/swagger-ui.html`)
+```bash
+cd backend
+cp .env.example .env     # fill in the Neon dev/test connection details
+./mvnw spring-boot:run   # dev profile by default
+./mvnw verify            # tests run against the Neon test branch (it is wiped on each run)
+```
+
+**Frontend** (http://localhost:5173, proxies `/api` and `/ws` to the backend)
+```bash
+cd frontend
+npm install
+npm run dev
+npm run typecheck && npm run lint && npm test && npm run build
+```
+The style guide lives at http://localhost:5173/design (development builds only).
+
+## CI
+GitHub Actions runs the backend suite on a throwaway Neon branch and the frontend checks on every push and pull request. It needs a repository secret `NEON_API_KEY` and a repository variable `NEON_PROJECT_ID` (optional `NEON_DB_ROLE`, default `neondb_owner`).
