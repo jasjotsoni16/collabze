@@ -1,0 +1,13 @@
+# Integration tests against the Neon "test" branch (locally) or a throwaway CI branch.
+# Separate TEST_DB_* variables so a test run can never point at the dev or prod database.
+spring:
+  datasource:
+    url: ${TEST_DB_URL}
+    username: ${TEST_DB_USERNAME}
+    password: ${TEST_DB_PASSWORD}
+    hikari:
+      # Concurrency tests (parallel accepts, parallel task creation) need more than 5 connections.
+      maximum-pool-size: 10
+  flyway:
+    # Only the test profile may wipe the schema; the suite runs clean + migrate once per Spring context.
+    clean-disabled: false

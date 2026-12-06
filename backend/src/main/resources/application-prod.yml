@@ -1,0 +1,4 @@
+# Production on Railway (activated with SPRING_PROFILES_ACTIVE=prod as a real environment variable).
+server:
+  # Railway terminates TLS at its proxy; trust X-Forwarded-* so redirects and URLs use https.
+  forward-headers-strategy: framework

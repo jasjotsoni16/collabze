@@ -1,0 +1,73 @@
+# Shared configuration for every profile. Profile files (application-<profile>.yml) override it.
+# Secrets come only from environment variables (or the gitignored backend/.env file in local dev).
+spring:
+  application:
+    name: collabze
+  config:
+    # Local dev convenience: read KEY=value pairs from backend/.env if the file exists.
+    import: optional:file:.env[.properties]
+  profiles:
+    # Used when SPRING_PROFILES_ACTIVE is not set as a real environment variable (local runs).
+    default: dev
+  autoconfigure:
+    # We authenticate with JWTs, never with an in-memory user, so skip the generated default user.
+    exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
+
+  datasource:
+    # Neon DIRECT (non-pooled) endpoint: PgBouncer transaction mode breaks prepared statements and Flyway.
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+      # Keep no idle connections so Neon can scale to zero and save free compute hours.
+      minimum-idle: 0
+      idle-timeout: 30000
+      # Neon can take a few seconds to wake a suspended compute.
+      connection-timeout: 20000
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+
+  flyway:
+    locations: classpath:db/migration
+    clean-disabled: true
+
+  modulith:
+    events:
+      jdbc:
+        # The event_publication table is created by our own Flyway migration.
+        schema-initialization:
+          enabled: false
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  health:
+    # Health checks must not touch the database, otherwise they keep Neon awake.
+    db:
+      enabled: false
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+logging:
+  level:
+    com.collabze: INFO

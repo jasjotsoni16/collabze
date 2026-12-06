@@ -1,0 +1,10 @@
+# Local development against the Neon "dev" branch.
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+logging:
+  level:
+    com.collabze: DEBUG
