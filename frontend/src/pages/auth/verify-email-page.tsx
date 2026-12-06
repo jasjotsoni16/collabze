@@ -14,6 +14,7 @@ import { authApi } from '@/features/auth/api'
 import { AuthLayout } from '@/features/auth/components/auth-layout'
 import { emailSchema, type EmailValues } from '@/features/auth/schemas'
 import { session } from '@/features/auth/session'
+import { useSession } from '@/features/auth/use-session'
 import { tokenFromHash } from '@/lib/forms'
 
 const RESEND_COOLDOWN_SECONDS = 30
@@ -45,6 +46,9 @@ function emailFromState(state: unknown): string {
 function ConfirmWithToken({ token }: { token: string }) {
   const navigate = useNavigate()
   const started = useRef(false)
+  // Wait for the startup refresh to settle first. Otherwise, in a browser already signed in to another account,
+  // that refresh could finish after this sign-in and put the old account (and its cookie) back.
+  const sessionSettled = useSession().status !== 'loading'
   const verify = useMutation({
     mutationFn: authApi.verifyEmail,
     onSuccess: (response) => {
@@ -55,11 +59,11 @@ function ConfirmWithToken({ token }: { token: string }) {
 
   useEffect(() => {
     // Links are single-use: StrictMode runs effects twice in development, so guard against a second request.
-    if (started.current) return
+    if (started.current || !sessionSettled) return
     started.current = true
     window.history.replaceState(window.history.state, '', window.location.pathname)
     verify.mutate(token)
-  }, [token, verify])
+  }, [token, verify, sessionSettled])
 
   if (verify.isError) {
     const error = toApiError(verify.error)

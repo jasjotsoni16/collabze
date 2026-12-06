@@ -21,6 +21,8 @@ let state: SessionState = { status: 'loading' }
 const listeners = new Set<() => void>()
 let refreshTimer: ReturnType<typeof setTimeout> | undefined
 let inFlight: Promise<SessionResponse | null> | null = null
+/** Bumped on every sign-in and sign-out, so a refresh that started before one cannot overwrite it. */
+let generation = 0
 
 const channel: BroadcastChannel | null =
   typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('collabze-auth')
@@ -37,6 +39,7 @@ function scheduleRefresh(expiresAt: string) {
 }
 
 function clearLocalSession() {
+  generation++
   clearTimeout(refreshTimer)
   tokenStore.set(null)
   queryClient.clear()
@@ -51,11 +54,15 @@ function withCrossTabLock<T>(task: () => Promise<T>): Promise<T> {
 }
 
 async function requestRefresh(): Promise<SessionResponse | null> {
+  const startedAt = generation
   try {
     const { data } = await api.post<SessionResponse>('/auth/refresh')
+    // Someone signed in or out while this was in flight: their session is newer, keep it.
+    if (generation !== startedAt) return state.status === 'authenticated' ? data : null
     applySession(data)
     return data
   } catch (error) {
+    if (generation !== startedAt) return null
     if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
       clearLocalSession()
       return null
@@ -89,6 +96,7 @@ export const session = {
 
   /** A fresh sign-in on this tab: store it and let other tabs pick it up. */
   signIn(response: SessionResponse) {
+    generation++
     applySession(response)
     channel?.postMessage('signed-in')
   },
