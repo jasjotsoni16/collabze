@@ -22,7 +22,7 @@ Needs JDK 21, Node 26 LTS and a free [Neon](https://neon.tech) project with `dev
 **Backend** (http://localhost:8080, Swagger at `/swagger-ui.html`)
 ```bash
 cd backend
-cp .env.example .env     # fill in the Neon dev/test connection details
+cp .env.example .env     # fill in Neon dev/test details and a JWT_SECRET (openssl rand -base64 32)
 ./mvnw spring-boot:run   # dev profile by default
 ./mvnw verify            # tests run against the Neon test branch (it is wiped on each run)
 ```
@@ -35,6 +35,8 @@ npm run dev
 npm run typecheck && npm run lint && npm test && npm run build
 ```
 The style guide lives at http://localhost:5173/design (development builds only).
+
+Locally no email is sent: verification and password-reset emails, with their links, are printed in the backend console.
 
 ## CI
 GitHub Actions runs the backend suite on a throwaway Neon branch and the frontend checks on every push and pull request. It needs a repository secret `NEON_API_KEY` and a repository variable `NEON_PROJECT_ID` (optional `NEON_DB_ROLE`, default `neondb_owner`).
