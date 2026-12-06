@@ -37,6 +37,7 @@ npm run typecheck && npm run lint && npm test && npm run build
 The style guide lives at http://localhost:5173/design (development builds only).
 
 Locally no email is sent: verification and password-reset emails, with their links, are printed in the backend console.
+Uploaded profile pictures are kept in `backend/.data/uploads` (gitignored; change with `STORAGE_DIR`).
 
 ## CI
 GitHub Actions runs the backend suite on a throwaway Neon branch and the frontend checks on every push and pull request. It needs a repository secret `NEON_API_KEY` and a repository variable `NEON_PROJECT_ID` (optional `NEON_DB_ROLE`, default `neondb_owner`).
