@@ -4,6 +4,7 @@ import { Menu, X } from 'lucide-react'
 import { Logo } from '@/components/common/logo'
 import { Container } from '@/components/layout/container'
 import { Button } from '@/components/ui/button'
+import { useSession } from '@/features/auth/use-session'
 import { cn } from '@/lib/utils'
 
 /*
@@ -19,6 +20,7 @@ const navLinks = [
 export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const signedIn = useSession().status === 'authenticated'
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
@@ -53,12 +55,20 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Button asChild variant="ghost" className="hidden sm:inline-flex">
-            <Link to="/login">Log in</Link>
-          </Button>
-          <Button asChild>
-            <Link to="/signup">Get started</Link>
-          </Button>
+          {signedIn ? (
+            <Button asChild>
+              <Link to="/app">Open app</Link>
+            </Button>
+          ) : (
+            <>
+              <Button asChild variant="ghost" className="hidden sm:inline-flex">
+                <Link to="/login">Log in</Link>
+              </Button>
+              <Button asChild>
+                <Link to="/signup">Get started</Link>
+              </Button>
+            </>
+          )}
           <Button
             variant="ghost"
             size="icon"
@@ -86,12 +96,14 @@ export function SiteHeader() {
                 {link.label}
               </a>
             ))}
-            <Link
-              to="/login"
-              className="rounded-md px-2 py-2.5 text-sm text-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:hidden"
-            >
-              Log in
-            </Link>
+            {signedIn ? null : (
+              <Link
+                to="/login"
+                className="rounded-md px-2 py-2.5 text-sm text-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:hidden"
+              >
+                Log in
+              </Link>
+            )}
           </Container>
         </nav>
       ) : null}

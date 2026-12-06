@@ -5,9 +5,13 @@ import { MotionConfig } from 'motion/react'
 import { RouterProvider } from 'react-router/dom'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { bootstrapSession } from '@/features/auth/session'
 import { queryClient } from '@/lib/query-client'
 import { router } from '@/routes/router'
 import './index.css'
+
+// Restore the session from the refresh cookie while React renders; guarded routes wait for it.
+void bootstrapSession()
 
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing #root element in index.html')

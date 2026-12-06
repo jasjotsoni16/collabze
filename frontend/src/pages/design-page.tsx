@@ -2,6 +2,8 @@ import { useEffect, type ReactNode } from 'react'
 import { ArrowRight, Inbox, Loader2, Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import { Logo } from '@/components/common/logo'
+import { FormAlert } from '@/components/common/form-alert'
+import { PasswordInput } from '@/components/common/password-input'
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/common/states'
 import { UserAvatar } from '@/components/common/user-avatar'
 import { Container } from '@/components/layout/container'
@@ -9,8 +11,10 @@ import { PREVIEW_NOW, heroIdea } from '@/components/marketing/landing-content'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
 import { IdeaCard } from '@/features/ideas/components/idea-card'
 
@@ -145,6 +149,31 @@ export default function DesignPage() {
             <Label htmlFor="ds-note">Note to the owner</Label>
             <Textarea id="ds-note" placeholder="Why you are a good fit for this role" />
           </div>
+          <Field>
+            <FieldLabel htmlFor="ds-password">Password (Field + PasswordInput)</FieldLabel>
+            <PasswordInput id="ds-password" defaultValue="hunter22" aria-describedby="ds-password-hint" />
+            <FieldDescription id="ds-password-hint">At least 8 characters.</FieldDescription>
+          </Field>
+          <Field data-invalid>
+            <FieldLabel htmlFor="ds-zone">Time zone (NativeSelect)</FieldLabel>
+            <NativeSelect id="ds-zone" className="w-full" aria-invalid="true" aria-describedby="ds-zone-error">
+              <NativeSelectOption value="Asia/Kolkata">Asia/Kolkata (UTC+5:30)</NativeSelectOption>
+              <NativeSelectOption value="Europe/Berlin">Europe/Berlin (UTC+1)</NativeSelectOption>
+            </NativeSelect>
+            <FieldError id="ds-zone-error">Choose a time zone from the list.</FieldError>
+          </Field>
+        </div>
+      </Section>
+
+      <Section title="Form alerts (whole-form messages)">
+        <div className="grid max-w-2xl gap-3">
+          <FormAlert>Email or password is incorrect.</FormAlert>
+          <FormAlert variant="info" title="Confirm your email first">
+            Open the link we emailed you, or send a new one.
+          </FormAlert>
+          <FormAlert variant="success" title="Check your inbox">
+            If an account exists for riya@example.com, a reset link is on its way.
+          </FormAlert>
         </div>
       </Section>
 

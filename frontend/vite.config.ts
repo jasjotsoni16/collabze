@@ -22,13 +22,15 @@ export default defineConfig({
   build: {
     rolldownOptions: {
       output: {
-        // Libraries change far less often than app code. Keeping them in their own chunks
-        // means a deploy only invalidates the small app chunk in returning visitors' caches.
+        // The two largest, slowest-changing libraries get stable chunks so deploys do not invalidate them.
+        // Form libraries get their own chunk that loads with the sign-in and settings pages only.
+        // Everything else is split automatically by import graph: a catch-all "vendor" group would pull
+        // libraries used only by lazy pages into the chunk every visitor downloads.
         codeSplitting: {
           groups: [
-            { name: 'react', test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/ },
-            { name: 'motion', test: /node_modules[\\/](motion|motion-dom|motion-utils|framer-motion)[\\/]/ },
-            { name: 'vendor', test: /node_modules[\\/]/ },
+            { name: 'react', priority: 30, test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/ },
+            { name: 'motion', priority: 20, test: /node_modules[\\/](motion|motion-dom|motion-utils|framer-motion)[\\/]/ },
+            { name: 'forms', priority: 20, test: /node_modules[\\/](zod|react-hook-form|@hookform)[\\/]/ },
           ],
         },
       },

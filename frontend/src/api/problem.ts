@@ -13,6 +13,8 @@ export interface ProblemDetail {
   status: number
   detail?: string
   instance?: string
+  /** Stable machine-readable reason, e.g. "email_not_verified". */
+  code?: string
   errors?: FieldViolation[]
 }
 
@@ -20,6 +22,7 @@ export interface ProblemDetail {
 export class ApiError extends Error {
   readonly status: number
   readonly title: string
+  readonly code: string | undefined
   readonly fieldErrors: FieldViolation[]
 
   constructor(problem: ProblemDetail) {
@@ -27,6 +30,7 @@ export class ApiError extends Error {
     this.name = 'ApiError'
     this.status = problem.status
     this.title = problem.title
+    this.code = problem.code
     this.fieldErrors = problem.errors ?? []
   }
 
