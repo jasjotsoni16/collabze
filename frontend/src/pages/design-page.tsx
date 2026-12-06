@@ -1,0 +1,218 @@
+import { useEffect, type ReactNode } from 'react'
+import { ArrowRight, Inbox, Loader2, Plus } from 'lucide-react'
+import { toast } from 'sonner'
+import { Logo } from '@/components/common/logo'
+import { EmptyState, ErrorState, ListSkeleton } from '@/components/common/states'
+import { UserAvatar } from '@/components/common/user-avatar'
+import { Container } from '@/components/layout/container'
+import { PREVIEW_NOW, heroIdea } from '@/components/marketing/landing-content'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
+import { IdeaCard } from '@/features/ideas/components/idea-card'
+
+/*
+ * Living style guide (development only, route /design).
+ * Every token and component state in one place, so visual drift is easy to spot.
+ */
+
+const colorTokens = [
+  { name: 'background', className: 'bg-background', note: 'warm paper' },
+  { name: 'card', className: 'bg-card', note: 'raised surfaces' },
+  { name: 'foreground', className: 'bg-foreground', note: 'ink' },
+  { name: 'muted-foreground', className: 'bg-muted-foreground', note: 'secondary text' },
+  { name: 'secondary', className: 'bg-secondary', note: 'quiet fills' },
+  { name: 'accent', className: 'bg-accent', note: 'hover surface (not brand)' },
+  { name: 'border', className: 'bg-border', note: '1px lines' },
+  { name: 'input', className: 'bg-input', note: 'field borders' },
+  { name: 'primary', className: 'bg-primary', note: 'the one accent' },
+  { name: 'primary-soft', className: 'bg-primary-soft', note: 'selection, soft badge' },
+  { name: 'success', className: 'bg-success', note: 'status only' },
+  { name: 'warning', className: 'bg-warning', note: 'status only' },
+  { name: 'destructive', className: 'bg-destructive', note: 'status only' },
+]
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="border-t border-border py-12">
+      <h2 className="font-mono text-xs tracking-wider text-muted-foreground uppercase">{title}</h2>
+      <div className="mt-6">{children}</div>
+    </section>
+  )
+}
+
+export default function DesignPage() {
+  useEffect(() => {
+    document.title = 'Design system · Collabze'
+  }, [])
+
+  return (
+    <Container className="py-12">
+      <header className="flex flex-wrap items-end justify-between gap-4 pb-10">
+        <div>
+          <Logo />
+          <h1 className="mt-6 font-display text-4xl font-semibold tracking-tight">Design system</h1>
+          <p className="mt-2 text-muted-foreground">Tokens and components. Development only.</p>
+        </div>
+        <code className="rounded-md border border-border bg-card px-2 py-1 font-mono text-xs">src/index.css → @theme</code>
+      </header>
+
+      <Section title="Colour">
+        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          {colorTokens.map((token) => (
+            <li key={token.name}>
+              <div className={`h-16 rounded-lg border border-border ${token.className}`} />
+              <p className="mt-2 font-mono text-xs">{token.name}</p>
+              <p className="text-xs text-muted-foreground">{token.note}</p>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section title="Typography">
+        <div className="space-y-6">
+          <div>
+            <p className="font-mono text-xs text-muted-foreground">font-display · Bricolage Grotesque</p>
+            <p className="font-display text-5xl font-semibold tracking-tight">Find your missing teammate</p>
+          </div>
+          <div>
+            <p className="font-mono text-xs text-muted-foreground">font-sans · Geist</p>
+            <p className="text-2xl font-semibold tracking-tight">Section title, 24 / semibold</p>
+            <p className="text-base">Body text, 16 / regular. Used for paragraphs and form labels.</p>
+            <p className="text-sm text-muted-foreground">Secondary text, 14 / muted.</p>
+          </div>
+          <div>
+            <p className="font-mono text-xs text-muted-foreground">font-mono · Geist Mono</p>
+            <p className="font-mono text-sm">#12 · Spring Boot · 19:05 · 6 h/week</p>
+          </div>
+        </div>
+      </Section>
+
+      <Section title="Buttons">
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center gap-3">
+            <Button>Primary</Button>
+            <Button variant="ink">Ink</Button>
+            <Button variant="outline">Outline</Button>
+            <Button variant="secondary">Secondary</Button>
+            <Button variant="ghost">Ghost</Button>
+            <Button variant="destructive">Remove member</Button>
+            <Button variant="link">Link</Button>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button size="lg">
+              Post an idea <ArrowRight data-icon="inline-end" />
+            </Button>
+            <Button>
+              <Plus data-icon="inline-start" /> New task
+            </Button>
+            <Button size="sm">Small</Button>
+            <Button size="xs">Extra small</Button>
+            <Button size="icon" variant="outline" aria-label="Add">
+              <Plus />
+            </Button>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button disabled>Disabled</Button>
+            <Button disabled>
+              <Loader2 className="animate-spin" data-icon="inline-start" /> Saving…
+            </Button>
+          </div>
+        </div>
+      </Section>
+
+      <Section title="Form fields">
+        <div className="grid max-w-2xl gap-6 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="ds-title">Idea title</Label>
+            <Input id="ds-title" placeholder="Lecture Lens" />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="ds-hours">Hours per week</Label>
+            <Input id="ds-hours" aria-invalid="true" aria-describedby="ds-hours-error" defaultValue="0" />
+            <p id="ds-hours-error" className="text-sm text-destructive">
+              Must be between 1 and 40
+            </p>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="ds-disabled">Username</Label>
+            <Input id="ds-disabled" disabled defaultValue="aisha" />
+          </div>
+          <div className="space-y-2 sm:col-span-2">
+            <Label htmlFor="ds-note">Note to the owner</Label>
+            <Textarea id="ds-note" placeholder="Why you are a good fit for this role" />
+          </div>
+        </div>
+      </Section>
+
+      <Section title="Badges">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge>default</Badge>
+          <Badge variant="secondary">secondary</Badge>
+          <Badge variant="outline">outline</Badge>
+          <Badge variant="skill">Spring Boot</Badge>
+          <Badge variant="success">accepted</Badge>
+          <Badge variant="warning">inactive 8 days</Badge>
+          <Badge variant="destructive">rejected</Badge>
+        </div>
+      </Section>
+
+      <Section title="Cards">
+        <div className="grid gap-6 lg:grid-cols-2">
+          <IdeaCard idea={heroIdea} now={PREVIEW_NOW} action={<Button size="sm">Apply</Button>} />
+          <Card>
+            <CardHeader>
+              <CardTitle>Plain card</CardTitle>
+              <CardDescription>For settings groups and simple panels.</CardDescription>
+            </CardHeader>
+            <CardContent className="flex items-center gap-3">
+              <UserAvatar name="Aisha Khan" />
+              <UserAvatar name="Rahul Mehta" size="lg" />
+              <UserAvatar name="Lin Zhou" size="sm" />
+            </CardContent>
+          </Card>
+        </div>
+      </Section>
+
+      <Section title="States: loading, empty, error">
+        <div className="grid gap-6 lg:grid-cols-3">
+          <ListSkeleton rows={2} />
+          <EmptyState
+            icon={Inbox}
+            title="No applications yet"
+            description="When someone applies to one of your roles, they will show up here."
+            action={<Button size="sm">Share your idea</Button>}
+          />
+          <ErrorState message="Could not reach Collabze. Check your connection and try again." onRetry={() => toast('Retrying…')} />
+        </div>
+      </Section>
+
+      <Section title="Feedback (toasts)">
+        <div className="flex flex-wrap gap-3">
+          <Button variant="outline" onClick={() => toast.success('Application sent')}>
+            Success
+          </Button>
+          <Button variant="outline" onClick={() => toast.error('This role is already full')}>
+            Error
+          </Button>
+          <Button variant="outline" onClick={() => toast.info('Rahul joined the team')}>
+            Info
+          </Button>
+        </div>
+      </Section>
+
+      <Section title="Radius and shadow">
+        <div className="flex flex-wrap gap-6">
+          {(['shadow-xs', 'shadow-sm', 'shadow-md', 'shadow-lg'] as const).map((shadow) => (
+            <div key={shadow} className={`flex size-28 items-end rounded-xl border border-border bg-card p-3 ${shadow}`}>
+              <span className="font-mono text-xs">{shadow}</span>
+            </div>
+          ))}
+        </div>
+      </Section>
+    </Container>
+  )
+}
