@@ -57,6 +57,7 @@ export const routes: RouteObject[] = [
             lazy: appLayout,
             children: [
               { index: true, lazy: page(() => import('@/pages/app/dashboard-page')) },
+              { path: 'profile/:username', lazy: page(() => import('@/pages/app/profile-page')) },
               { path: 'settings', lazy: page(() => import('@/pages/app/settings-page')) },
               { path: '*', element: <NotFoundPage /> },
             ],

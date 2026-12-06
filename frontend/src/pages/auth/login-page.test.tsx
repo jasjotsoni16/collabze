@@ -87,7 +87,7 @@ describe('LoginPage', () => {
           accessToken: 'token',
           expiresAt: new Date(Date.now() + 900_000).toISOString(),
           user: {
-            id: '1', email: 'riya@example.com', username: 'riya', displayName: 'Riya', timezone: null,
+            id: '1', email: 'riya@example.com', username: 'riya', displayName: 'Riya', avatarUrl: null, timezone: null,
             hoursPerWeek: null, emailVerified: true, onboarded: false,
           },
         },

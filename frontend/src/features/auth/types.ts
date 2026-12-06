@@ -4,6 +4,8 @@ export interface UserAccount {
   email: string
   username: string
   displayName: string
+  /** Same-origin URL of the profile picture; null until one is uploaded. */
+  avatarUrl: string | null
   timezone: string | null
   hoursPerWeek: number | null
   emailVerified: boolean

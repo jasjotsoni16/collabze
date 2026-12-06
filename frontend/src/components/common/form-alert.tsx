@@ -13,13 +13,16 @@ interface FormAlertProps {
   title?: string
   children: ReactNode
   className?: string
+  /** Lets a control reference the message with aria-describedby. */
+  id?: string
 }
 
 /** A message about the whole form (not one field): a failed sign-in, a sent link, an expired token. */
-export function FormAlert({ variant = 'error', title, children, className }: FormAlertProps) {
+export function FormAlert({ variant = 'error', title, children, className, id }: FormAlertProps) {
   const { icon: Icon, box, icon_ } = styles[variant]
   return (
     <div
+      id={id}
       role={variant === 'error' ? 'alert' : 'status'}
       className={cn('flex gap-3 rounded-lg border px-3.5 py-3 text-sm', box, className)}
     >

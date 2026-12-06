@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { NavLink, Outlet, ScrollRestoration, useNavigate } from 'react-router'
-import { LayoutDashboard, LogOut, Menu, Settings, type LucideIcon } from 'lucide-react'
+import { LayoutDashboard, LogOut, Menu, Settings, UserRound, type LucideIcon } from 'lucide-react'
 import { Logo } from '@/components/common/logo'
 import { UserAvatar } from '@/components/common/user-avatar'
 import { Button } from '@/components/ui/button'
@@ -27,10 +27,18 @@ interface NavItem {
  * Sidebar sections from the brief (Discover, My work, Personal). Only destinations that exist are listed;
  * ideas, applications, teams and notifications join as their phases land.
  */
-const sections: { title: string; items: NavItem[] }[] = [
-  { title: 'My work', items: [{ to: '/app', label: 'Dashboard', icon: LayoutDashboard, end: true }] },
-  { title: 'Personal', items: [{ to: '/app/settings', label: 'Settings', icon: Settings }] },
-]
+function navSections(username: string): { title: string; items: NavItem[] }[] {
+  return [
+    { title: 'My work', items: [{ to: '/app', label: 'Dashboard', icon: LayoutDashboard, end: true }] },
+    {
+      title: 'Personal',
+      items: [
+        { to: `/app/profile/${username}`, label: 'Profile', icon: UserRound },
+        { to: '/app/settings', label: 'Settings', icon: Settings },
+      ],
+    },
+  ]
+}
 
 function useSignOut() {
   const navigate = useNavigate()
@@ -42,9 +50,10 @@ function useSignOut() {
 }
 
 function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+  const user = useCurrentUser()
   return (
     <nav aria-label="App" className="space-y-6">
-      {sections.map((section) => (
+      {navSections(user.username).map((section) => (
         <div key={section.title}>
           <p className="px-2.5 pb-1.5 font-mono text-[0.6875rem] tracking-wider text-muted-foreground uppercase">
             {section.title}
@@ -89,7 +98,7 @@ function UserMenu({ align = 'start' }: { align?: 'start' | 'end' }) {
           className="flex w-full min-w-0 items-center gap-2.5 rounded-md p-1.5 text-left transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           aria-label={`Account menu for ${user.displayName}`}
         >
-          <UserAvatar name={user.displayName} size="md" />
+          <UserAvatar name={user.displayName} src={user.avatarUrl} size="md" />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-medium">{user.displayName}</span>
             <span className="block truncate font-mono text-xs text-muted-foreground">@{user.username}</span>
@@ -99,6 +108,10 @@ function UserMenu({ align = 'start' }: { align?: 'start' | 'end' }) {
       <DropdownMenuContent align={align} side="top" className="w-56">
         <DropdownMenuLabel className="truncate font-normal text-muted-foreground">{user.email}</DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={() => navigate(`/app/profile/${user.username}`)}>
+          <UserRound strokeWidth={1.75} aria-hidden="true" />
+          Your profile
+        </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => navigate('/app/settings')}>
           <Settings strokeWidth={1.75} aria-hidden="true" />
           Settings
@@ -153,7 +166,7 @@ export function AppLayout() {
           <div id="app-mobile-nav" className="space-y-4 border-t border-border px-3 py-4">
             <SidebarNav onNavigate={() => setMobileOpen(false)} />
             <div className="flex items-center gap-2.5 border-t border-border px-1 pt-4">
-              <UserAvatar name={user.displayName} size="md" />
+              <UserAvatar name={user.displayName} src={user.avatarUrl} size="md" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium">{user.displayName}</span>
                 <span className="block truncate font-mono text-xs text-muted-foreground">@{user.username}</span>

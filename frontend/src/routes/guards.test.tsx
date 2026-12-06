@@ -11,6 +11,7 @@ const user: UserAccount = {
   email: 'riya@example.com',
   username: 'riya',
   displayName: 'Riya Sharma',
+  avatarUrl: null,
   timezone: 'Asia/Kolkata',
   hoursPerWeek: 6,
   emailVerified: true,

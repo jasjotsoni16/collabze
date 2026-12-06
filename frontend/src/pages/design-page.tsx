@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { ArrowRight, Inbox, Loader2, Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import { Logo } from '@/components/common/logo'
@@ -17,6 +17,9 @@ import { Label } from '@/components/ui/label'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
 import { IdeaCard } from '@/features/ideas/components/idea-card'
+import { SkillPicker } from '@/features/skills/components/skill-picker'
+import { SkillLevelMeter, SkillTag } from '@/features/skills/components/skill-tag'
+import { LEVEL_LABELS, LEVELS, type Skill, type SkillChoice } from '@/features/skills/types'
 
 /*
  * Living style guide (development only, route /design).
@@ -38,6 +41,26 @@ const colorTokens = [
   { name: 'warning', className: 'bg-warning', note: 'status only' },
   { name: 'destructive', className: 'bg-destructive', note: 'status only' },
 ]
+
+/** A slice of the real list, enough to show the picker's states without a backend. */
+const sampleSkills: Skill[] = [
+  { id: 'ts', name: 'TypeScript', slug: 'typescript', category: 'LANGUAGE' },
+  { id: 'java', name: 'Java', slug: 'java', category: 'LANGUAGE' },
+  { id: 'react', name: 'React', slug: 'react', category: 'FRONTEND' },
+  { id: 'tailwind', name: 'Tailwind CSS', slug: 'tailwind-css', category: 'FRONTEND' },
+  { id: 'spring', name: 'Spring Boot', slug: 'spring-boot', category: 'BACKEND' },
+  { id: 'pg', name: 'PostgreSQL', slug: 'postgresql', category: 'BACKEND' },
+  { id: 'figma', name: 'Figma', slug: 'figma', category: 'DESIGN' },
+  { id: 'ux', name: 'UX research', slug: 'ux-research', category: 'DESIGN' },
+]
+
+function SkillPickerDemo() {
+  const [value, setValue] = useState<SkillChoice[]>([
+    { skillId: 'react', level: 'ADVANCED' },
+    { skillId: 'figma', level: 'BEGINNER' },
+  ])
+  return <SkillPicker skills={sampleSkills} value={value} onChange={setValue} />
+}
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -189,6 +212,30 @@ export default function DesignPage() {
         </div>
       </Section>
 
+      <Section title="Skills">
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr]">
+          <div className="space-y-6">
+            <div className="flex flex-wrap gap-1.5">
+              <SkillTag name="Spring Boot" level="ADVANCED" />
+              <SkillTag name="React" level="INTERMEDIATE" />
+              <SkillTag name="Figma" level="BEGINNER" />
+              <SkillTag name="PostgreSQL" />
+            </div>
+            <dl className="space-y-2 text-sm">
+              {LEVELS.map((level) => (
+                <div key={level} className="flex items-center gap-3">
+                  <dt className="w-24 text-muted-foreground">{LEVEL_LABELS[level]}</dt>
+                  <dd>
+                    <SkillLevelMeter level={level} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <SkillPickerDemo />
+        </div>
+      </Section>
+
       <Section title="Cards">
         <div className="grid gap-6 lg:grid-cols-2">
           <IdeaCard idea={heroIdea} now={PREVIEW_NOW} action={<Button size="sm">Apply</Button>} />
@@ -201,6 +248,7 @@ export default function DesignPage() {
               <UserAvatar name="Aisha Khan" />
               <UserAvatar name="Rahul Mehta" size="lg" />
               <UserAvatar name="Lin Zhou" size="sm" />
+              <UserAvatar name="Riya Sharma" size="xl" />
             </CardContent>
           </Card>
         </div>
