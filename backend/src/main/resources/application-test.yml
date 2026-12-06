@@ -11,3 +11,18 @@ spring:
   flyway:
     # Only the test profile may wipe the schema; the suite runs clean + migrate once per Spring context.
     clean-disabled: false
+
+app:
+  frontend-url: http://localhost:5173
+  auth:
+    # Test-only key (not a secret: it signs tokens for a throwaway test database only).
+    jwt-secret: dGVzdC1vbmx5LWp3dC1rZXktZm9yLWNvbGxhYnplLWludGVncmF0aW9uLXRlc3Rz
+    cookie-secure: false
+    # Generous budgets so tests do not trip each other; RateLimiterTests covers the limiting itself.
+    rate-limits:
+      login: { capacity: 1000, period: 1m }
+      register: { capacity: 1000, period: 1m }
+      email-request: { capacity: 1000, period: 1m }
+      username-check: { capacity: 1000, period: 1m }
+  mail:
+    brevo-api-key: ""

@@ -2,3 +2,7 @@
 server:
   # Railway terminates TLS at its proxy; trust X-Forwarded-* so redirects and URLs use https.
   forward-headers-strategy: framework
+
+app:
+  # Required in production: no localhost fallback.
+  frontend-url: ${APP_FRONTEND_URL}

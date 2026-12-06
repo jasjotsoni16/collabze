@@ -2,8 +2,12 @@ package com.collabze.common.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.collabze.common.error.ApiException;
 import com.collabze.common.error.ConflictException;
+import com.collabze.common.error.InvalidFieldException;
 import com.collabze.common.error.NotFoundException;
+import com.collabze.common.error.TooManyRequestsException;
+import java.time.Duration;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -94,6 +98,40 @@ class GlobalExceptionHandlerTests {
                 .isEqualTo("Something went wrong on our side. Please try again.");
     }
 
+    @Test
+    void conflictOnAFieldAlsoListsTheField() {
+        assertThat(mvc.get().uri("/conflict-field"))
+                .hasStatus(HttpStatus.CONFLICT)
+                .bodyJson().extractingPath("$.errors[0].field").isEqualTo("username");
+    }
+
+    @Test
+    void invalidFieldBecomes400WithTheField() {
+        assertThat(mvc.get().uri("/invalid-field"))
+                .hasStatus(HttpStatus.BAD_REQUEST)
+                .bodyJson()
+                .hasPathSatisfying("$.title", title -> assertThat(title).isEqualTo("Validation failed"))
+                .extractingPath("$.errors[0].field").isEqualTo("currentPassword");
+    }
+
+    @Test
+    void apiExceptionCarriesStatusTitleAndCode() {
+        assertThat(mvc.get().uri("/api-exception"))
+                .hasStatus(HttpStatus.FORBIDDEN)
+                .hasContentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
+                .bodyJson()
+                .hasPathSatisfying("$.title", title -> assertThat(title).isEqualTo("Email not verified"))
+                .extractingPath("$.code").isEqualTo("email_not_verified");
+    }
+
+    @Test
+    void rateLimitIs429WithRetryAfter() {
+        assertThat(mvc.get().uri("/rate-limited"))
+                .hasStatus(HttpStatus.TOO_MANY_REQUESTS)
+                .hasHeader("Retry-After", "42")
+                .bodyJson().extractingPath("$.code").isEqualTo("rate_limited");
+    }
+
     record CreateRequest(@NotBlank String title, @Size(max = 5) String code) {
     }
 
@@ -108,6 +146,27 @@ class GlobalExceptionHandlerTests {
         @GetMapping("/conflict")
         void conflict() {
             throw new ConflictException("This role is already full");
+        }
+
+        @GetMapping("/conflict-field")
+        void conflictField() {
+            throw new ConflictException("This username is already taken.", "username");
+        }
+
+        @GetMapping("/invalid-field")
+        void invalidField() {
+            throw new InvalidFieldException("currentPassword", "Current password is incorrect.");
+        }
+
+        @GetMapping("/api-exception")
+        void apiException() {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Email not verified", "Confirm your email first.",
+                    "email_not_verified");
+        }
+
+        @GetMapping("/rate-limited")
+        void rateLimited() {
+            throw new TooManyRequestsException(Duration.ofMillis(41_200));
         }
 
         @GetMapping("/stale")

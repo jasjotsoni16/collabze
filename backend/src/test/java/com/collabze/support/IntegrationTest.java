@@ -22,7 +22,7 @@ import org.springframework.test.context.ActiveProfiles;
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import(TestDatabaseConfig.class)
+@Import({TestDatabaseConfig.class, TestMailConfig.class})
 @ExtendWith(TruncateTablesExtension.class)
 public @interface IntegrationTest {
 }

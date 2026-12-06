@@ -1,7 +1,10 @@
 package com.collabze.common.web;
 
+import com.collabze.common.error.ApiException;
 import com.collabze.common.error.ConflictException;
+import com.collabze.common.error.InvalidFieldException;
 import com.collabze.common.error.NotFoundException;
+import com.collabze.common.error.TooManyRequestsException;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -62,7 +65,30 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(ConflictException.class)
     ProblemDetail handleConflict(ConflictException ex) {
-        return problem(HttpStatus.CONFLICT, "Conflict", ex.getMessage());
+        ProblemDetail problem = problem(HttpStatus.CONFLICT, "Conflict", ex.getMessage());
+        if (ex.field() != null) {
+            problem.setProperty("errors", List.of(new FieldViolation(ex.field(), ex.getMessage())));
+        }
+        return problem;
+    }
+
+    @ExceptionHandler(InvalidFieldException.class)
+    ProblemDetail handleInvalidField(InvalidFieldException ex) {
+        return validationProblem(List.of(new FieldViolation(ex.field(), ex.getMessage())));
+    }
+
+    @ExceptionHandler(ApiException.class)
+    ResponseEntity<ProblemDetail> handleApiException(ApiException ex) {
+        ProblemDetail problem = problem(ex.status(), ex.title(), ex.getMessage());
+        if (ex.code() != null) {
+            problem.setProperty("code", ex.code());
+        }
+        ResponseEntity.BodyBuilder response = ResponseEntity.status(ex.status());
+        if (ex instanceof TooManyRequestsException tooMany) {
+            long seconds = Math.max(1, (tooMany.retryAfter().toMillis() + 999) / 1000);  // round up
+            response.header(HttpHeaders.RETRY_AFTER, Long.toString(seconds));
+        }
+        return response.body(problem);
     }
 
     /** A JPA {@code @Version} check failed: someone else saved the same row first. */

@@ -8,3 +8,8 @@ springdoc:
 logging:
   level:
     com.collabze: DEBUG
+
+app:
+  auth:
+    # http://localhost is not https; keep the cookie usable in every browser during development.
+    cookie-secure: false
