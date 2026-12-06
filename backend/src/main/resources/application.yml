@@ -37,6 +37,12 @@ spring:
     locations: classpath:db/migration
     clean-disabled: true
 
+  servlet:
+    multipart:
+      # The web app sends a resized 512 px JPEG (well under 1 MB); the limit only stops abuse.
+      max-file-size: 2MB
+      max-request-size: 3MB
+
   modulith:
     events:
       jdbc:
@@ -47,6 +53,10 @@ spring:
 server:
   port: ${PORT:8080}
   shutdown: graceful
+  tomcat:
+    # Read (and discard) oversized uploads up to this size so the client receives our 413 answer
+    # instead of a dropped connection.
+    max-swallow-size: 10MB
 
 management:
   endpoints:
@@ -79,6 +89,11 @@ app:
       register: { capacity: 5, period: 1h }
       email-request: { capacity: 3, period: 15m }
       username-check: { capacity: 60, period: 1m }
+  profile:
+    avatar-upload-limit: { capacity: 10, period: 1h }
+  storage:
+    # Uploaded files on local disk (gitignored). Production storage is decided at launch (Phase 9).
+    local-dir: ${STORAGE_DIR:./.data/uploads}
   mail:
     # Empty = emails are printed to the console (dev/test only; prod refuses to start without it).
     brevo-api-key: ${BREVO_API_KEY:}

@@ -1,7 +1,7 @@
 package com.collabze.auth;
 
+import com.collabze.common.ratelimit.RateLimit;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.time.Duration;
@@ -34,13 +34,9 @@ record AuthProperties(
         @Valid @NotNull RateLimits rateLimits) {
 
     record RateLimits(
-            @Valid @NotNull Limit login,
-            @Valid @NotNull Limit register,
-            @Valid @NotNull Limit emailRequest,
-            @Valid @NotNull Limit usernameCheck) {
-    }
-
-    /** At most {@code capacity} requests per {@code period}, refilled smoothly. */
-    record Limit(@Min(1) int capacity, @NotNull Duration period) {
+            @Valid @NotNull RateLimit login,
+            @Valid @NotNull RateLimit register,
+            @Valid @NotNull RateLimit emailRequest,
+            @Valid @NotNull RateLimit usernameCheck) {
     }
 }

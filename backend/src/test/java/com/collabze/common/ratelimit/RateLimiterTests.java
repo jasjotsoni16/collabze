@@ -1,4 +1,4 @@
-package com.collabze.auth;
+package com.collabze.common.ratelimit;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 class RateLimiterTests {
 
     private final RateLimiter limiter = new RateLimiter();
-    private final AuthProperties.Limit twoPerHour = new AuthProperties.Limit(2, Duration.ofHours(1));
+    private final RateLimit twoPerHour = new RateLimit(2, Duration.ofHours(1));
 
     @Test
     void allowsTheBudgetThenRejectsWithARetryAfter() {

@@ -12,6 +12,10 @@ interface UserRepository extends JpaRepository<User, UUID> {
 
     boolean existsByEmail(String email);
 
+    /** Uses the case-insensitive unique index {@code lower(username)}. */
+    @Query("select u from User u where lower(u.username) = lower(:username)")
+    Optional<User> findByUsernameIgnoreCase(String username);
+
     /** Matches the case-insensitive unique index {@code lower(username)}. */
     @Query("select count(u) > 0 from User u where lower(u.username) = lower(:username)")
     boolean existsByUsernameIgnoreCase(String username);

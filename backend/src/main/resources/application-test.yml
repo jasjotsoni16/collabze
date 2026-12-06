@@ -24,5 +24,9 @@ app:
       register: { capacity: 1000, period: 1m }
       email-request: { capacity: 1000, period: 1m }
       username-check: { capacity: 1000, period: 1m }
+  profile:
+    avatar-upload-limit: { capacity: 1000, period: 1m }
+  storage:
+    local-dir: target/test-uploads
   mail:
     brevo-api-key: ""

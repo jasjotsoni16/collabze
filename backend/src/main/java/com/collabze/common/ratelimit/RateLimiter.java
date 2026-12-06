@@ -1,4 +1,4 @@
-package com.collabze.auth;
+package com.collabze.common.ratelimit;
 
 import com.collabze.common.error.TooManyRequestsException;
 import io.github.bucket4j.Bandwidth;
@@ -17,14 +17,14 @@ import org.springframework.stereotype.Component;
  * distinct keys cannot exhaust memory: when full it is cleared, which at worst resets everyone's budget.
  */
 @Component
-class RateLimiter {
+public class RateLimiter {
 
     private static final int MAX_KEYS = 50_000;
 
     private final Map<String, Bucket> buckets = new ConcurrentHashMap<>();
 
     /** @throws TooManyRequestsException when the budget for {@code key} is used up */
-    void check(String action, String key, AuthProperties.Limit limit) {
+    public void check(String action, String key, RateLimit limit) {
         if (buckets.size() >= MAX_KEYS) {
             buckets.clear();
         }

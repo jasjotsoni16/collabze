@@ -9,6 +9,8 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 /**
  * Empties every application table after each integration test class, so classes cannot leak data into
  * each other. Cheaper than re-running migrations, which matters against a remote database.
+ * <p>
+ * Reference data seeded by migrations (the skill list) is kept.
  */
 class TruncateTablesExtension implements AfterAllCallback {
 
@@ -19,7 +21,7 @@ class TruncateTablesExtension implements AfterAllCallback {
                         SELECT quote_ident(tablename)
                         FROM pg_tables
                         WHERE schemaname = current_schema()
-                          AND tablename <> 'flyway_schema_history'
+                          AND tablename NOT IN ('flyway_schema_history', 'skills')
                         """)
                 .query(String.class)
                 .list();

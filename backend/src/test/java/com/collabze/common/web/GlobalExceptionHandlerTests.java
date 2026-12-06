@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 /**
  * Fast, Spring-context-free test of the error contract every endpoint relies on.
@@ -132,6 +133,14 @@ class GlobalExceptionHandlerTests {
                 .bodyJson().extractingPath("$.code").isEqualTo("rate_limited");
     }
 
+    @Test
+    void oversizedUploadIs413WithACode() {
+        assertThat(mvc.get().uri("/too-large"))
+                .hasStatus(HttpStatus.CONTENT_TOO_LARGE)
+                .hasContentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
+                .bodyJson().extractingPath("$.code").isEqualTo("file_too_large");
+    }
+
     record CreateRequest(@NotBlank String title, @Size(max = 5) String code) {
     }
 
@@ -167,6 +176,11 @@ class GlobalExceptionHandlerTests {
         @GetMapping("/rate-limited")
         void rateLimited() {
             throw new TooManyRequestsException(Duration.ofMillis(41_200));
+        }
+
+        @GetMapping("/too-large")
+        void tooLarge() {
+            throw new MaxUploadSizeExceededException(2 * 1024 * 1024);
         }
 
         @GetMapping("/stale")

@@ -1,11 +1,17 @@
 package com.collabze.user;
 
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -48,6 +54,21 @@ class User {
     @Column(name = "onboarded_at")
     private Instant onboardedAt;
 
+    private String bio;
+
+    @Column(name = "avatar_key")
+    private String avatarKey;
+
+    @Column(name = "github_url")
+    private String githubUrl;
+
+    @Column(name = "portfolio_url")
+    private String portfolioUrl;
+
+    @ElementCollection
+    @CollectionTable(name = "user_skills", joinColumns = @JoinColumn(name = "user_id"))
+    private Set<UserSkill> skills = new HashSet<>();
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -67,9 +88,30 @@ class User {
         this.passwordHash = passwordHash;
     }
 
-    UserAccount toAccount() {
-        return new UserAccount(id, email, username, displayName, timezone, hoursPerWeek,
+    /** @param avatarUrl public URL for {@link #getAvatarKey()}, resolved by the caller (entities do not see beans) */
+    UserAccount toAccount(String avatarUrl) {
+        return new UserAccount(id, email, username, displayName, avatarUrl, timezone, hoursPerWeek,
                 emailVerifiedAt != null, onboardedAt != null);
+    }
+
+    void updateProfile(String displayName, String bio, String githubUrl, String portfolioUrl) {
+        this.displayName = displayName;
+        this.bio = bio;
+        this.githubUrl = githubUrl;
+        this.portfolioUrl = portfolioUrl;
+    }
+
+    void replaceSkills(Collection<UserSkill> newSkills) {
+        // retainAll + addAll: Hibernate then deletes and inserts only the rows that changed.
+        skills.retainAll(newSkills);
+        skills.addAll(newSkills);
+    }
+
+    /** @return the previous key, so the caller can delete the old file */
+    String replaceAvatarKey(String newKey) {
+        String previous = avatarKey;
+        avatarKey = newKey;
+        return previous;
     }
 
     void markEmailVerified(Instant now) {
@@ -100,5 +142,45 @@ class User {
 
     boolean isEmailVerified() {
         return emailVerifiedAt != null;
+    }
+
+    String getUsername() {
+        return username;
+    }
+
+    String getDisplayName() {
+        return displayName;
+    }
+
+    String getBio() {
+        return bio;
+    }
+
+    String getAvatarKey() {
+        return avatarKey;
+    }
+
+    String getGithubUrl() {
+        return githubUrl;
+    }
+
+    String getPortfolioUrl() {
+        return portfolioUrl;
+    }
+
+    String getTimezone() {
+        return timezone;
+    }
+
+    Integer getHoursPerWeek() {
+        return hoursPerWeek;
+    }
+
+    Set<UserSkill> getSkills() {
+        return skills;
+    }
+
+    Instant getCreatedAt() {
+        return createdAt;
     }
 }
