@@ -35,6 +35,10 @@ class CurrentUserIdArgumentResolver implements HandlerMethodArgumentResolver, We
         if (authentication != null && authentication.getPrincipal() instanceof Jwt jwt) {
             return UUID.fromString(jwt.getSubject());
         }
+        CurrentUserId annotation = parameter.getParameterAnnotation(CurrentUserId.class);
+        if (annotation != null && !annotation.required()) {
+            return null;
+        }
         throw new AuthenticationCredentialsNotFoundException("No authenticated user");
     }
 }

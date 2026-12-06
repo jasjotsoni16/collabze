@@ -32,6 +32,8 @@ spring:
       ddl-auto: validate
     properties:
       hibernate.jdbc.time_zone: UTC
+      # Load lazy collections (roles, skills) for up to 50 parents per query instead of one query each.
+      hibernate.default_batch_fetch_size: 50
 
   flyway:
     locations: classpath:db/migration
@@ -91,6 +93,9 @@ app:
       username-check: { capacity: 60, period: 1m }
   profile:
     avatar-upload-limit: { capacity: 10, period: 1h }
+  ideas:
+    max-active-per-owner: 5
+    create-limit: { capacity: 10, period: 24h }
   storage:
     # Uploaded files on local disk (gitignored). Production storage is decided at launch (Phase 9).
     local-dir: ${STORAGE_DIR:./.data/uploads}

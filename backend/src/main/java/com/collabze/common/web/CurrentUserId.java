@@ -8,7 +8,7 @@ import java.lang.annotation.Target;
 
 /**
  * Marks a {@code UUID} controller parameter that receives the signed-in user's id (the JWT subject).
- * Only valid on endpoints that require authentication.
+ * On public endpoints use {@code required = false}: the parameter is then {@code null} for anonymous visitors.
  *
  * <pre>{@code
  * @GetMapping("/api/v1/me")
@@ -19,4 +19,7 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 @Documented
 public @interface CurrentUserId {
+
+    /** When false, anonymous requests get {@code null} instead of a 401. */
+    boolean required() default true;
 }

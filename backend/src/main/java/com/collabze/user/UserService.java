@@ -8,7 +8,9 @@ import com.collabze.skill.SkillService;
 import com.collabze.skill.SkillView;
 import com.collabze.user.Profile.ProfileSkill;
 import java.time.Clock;
+import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -195,6 +197,16 @@ public class UserService {
         return find(userId).replaceAvatarKey(newKey);
     }
 
+    /** Public name cards for the given ids, for lists that show people (idea owners, team members). */
+    @Transactional(readOnly = true)
+    public Map<UUID, Member> members(Collection<UUID> userIds) {
+        Map<UUID, Member> result = new HashMap<>();
+        users.findAllById(new HashSet<>(userIds))
+                .forEach(user -> result.put(user.getId(), new Member(user.getId(), user.getUsername(),
+                        user.getDisplayName(), avatarUrl(user))));
+        return result;
+    }
+
     private UserAccount account(User user) {
         return user.toAccount(avatarUrl(user));
     }
@@ -228,6 +240,10 @@ public class UserService {
 
     private static ConflictException usernameTaken() {
         return new ConflictException("This username is already taken.", "username");
+    }
+
+    /** A member as shown next to their content: enough to render a name, an avatar and a profile link. */
+    public record Member(UUID id, String username, String displayName, String avatarUrl) {
     }
 
     /** Input for {@link #updateProfile}. */

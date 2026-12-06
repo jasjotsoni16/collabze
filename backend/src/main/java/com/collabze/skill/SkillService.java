@@ -39,6 +39,12 @@ public class SkillService {
         return Optional.ofNullable(catalog().byId().get(id));
     }
 
+    /** Looks up skills by their URL slug (e.g. {@code spring-boot}); unknown slugs are skipped. */
+    public List<SkillView> findBySlugs(Collection<String> slugs) {
+        Map<String, SkillView> bySlug = catalog().bySlug();
+        return slugs.stream().distinct().map(bySlug::get).filter(java.util.Objects::nonNull).toList();
+    }
+
     /** The skills among {@code ids} that exist; unknown ids are simply absent from the map. */
     public Map<UUID, SkillView> findAll(Collection<UUID> ids) {
         Map<UUID, SkillView> byId = catalog().byId();
@@ -61,9 +67,10 @@ public class SkillService {
     private Catalog load() {
         List<SkillView> ordered = skills.findAll().stream().map(Skill::toView).sorted(DISPLAY_ORDER).toList();
         Map<UUID, SkillView> byId = ordered.stream().collect(Collectors.toUnmodifiableMap(SkillView::id, s -> s));
-        return new Catalog(ordered, byId);
+        Map<String, SkillView> bySlug = ordered.stream().collect(Collectors.toUnmodifiableMap(SkillView::slug, s -> s));
+        return new Catalog(ordered, byId, bySlug);
     }
 
-    record Catalog(List<SkillView> ordered, Map<UUID, SkillView> byId) {
+    record Catalog(List<SkillView> ordered, Map<UUID, SkillView> byId, Map<String, SkillView> bySlug) {
     }
 }

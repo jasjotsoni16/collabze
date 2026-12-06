@@ -26,6 +26,9 @@ app:
       username-check: { capacity: 1000, period: 1m }
   profile:
     avatar-upload-limit: { capacity: 1000, period: 1m }
+  ideas:
+    max-active-per-owner: 5
+    create-limit: { capacity: 1000, period: 1m }
   storage:
     local-dir: target/test-uploads
   mail:

@@ -49,8 +49,9 @@ class SecurityConfig {
                         .requestMatchers("/error").permitAll()
                         .requestMatchers(HttpMethod.POST, CHANGE_PASSWORD).authenticated()
                         .requestMatchers("/api/v1/auth/**").permitAll()
-                        // Public reads: the skill list, member profiles and uploaded files (avatars).
-                        .requestMatchers(HttpMethod.GET, "/api/v1/skills", "/api/v1/users/*", "/api/v1/files/**")
+                        // Public reads: skills, member profiles, uploaded files (avatars) and idea summaries.
+                        .requestMatchers(HttpMethod.GET, "/api/v1/skills", "/api/v1/users/*", "/api/v1/files/**",
+                                "/api/v1/ideas", "/api/v1/ideas/*")
                         .permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth
