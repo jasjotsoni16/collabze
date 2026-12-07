@@ -305,8 +305,12 @@ class TaskTests {
     }
 
     void settled() {
-        eventually(() -> assertThat(jdbc.sql("select count(*) from event_publication").query(Long.class).single())
-                .isZero());
+        // Lists what is left, so a failure names the listener and event instead of a bare count.
+        eventually(() -> assertThat(jdbc.sql("""
+                        select listener_id || ' <- ' || event_type || ' (attempts '
+                               || coalesce(completion_attempts, 0) || ', status ' || coalesce(status, '?') || ')'
+                        from event_publication""").query(String.class).list())
+                .isEmpty());
     }
 
     static String id(MvcTestResult result) {

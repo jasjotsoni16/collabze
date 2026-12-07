@@ -56,19 +56,33 @@ jobs:
           TEST_DB_URL: jdbc:postgresql://${{ steps.neon.outputs.db_host }}/neondb?sslmode=require
           TEST_DB_USERNAME: ${{ vars.NEON_DB_ROLE || 'neondb_owner' }}
           TEST_DB_PASSWORD: ${{ steps.neon.outputs.password }}
-        run: ./mvnw --batch-mode --no-transfer-progress verify
+        run: |
+          set -o pipefail
+          ./mvnw --batch-mode --no-transfer-progress verify 2>&1 | tee verify.log
 
       # Job logs need a signed-in account; annotations are visible on the run page and through the API.
       - name: Report failed tests
         if: failure() && steps.neon.outcome == 'success'
         run: |
           python3 - <<'PY'
-          import glob, xml.etree.ElementTree as ET
+          import glob, os, xml.etree.ElementTree as ET
           for path in glob.glob('target/surefire-reports/TEST-*.xml'):
               for case in ET.parse(path).getroot().iter('testcase'):
                   for problem in list(case.findall('failure')) + list(case.findall('error')):
                       message = (problem.get('message') or problem.text or '').strip().replace('\n', ' ')[:600]
                       print(f"::error title={case.get('classname')}.{case.get('name')}::{message}")
+          # Problems the app logged (e.g. a failing event listener), each with the next lines of its stack trace.
+          lines = open('verify.log', encoding='utf-8', errors='replace').read().splitlines() if os.path.exists('verify.log') else []
+          seen = []
+          for i, line in enumerate(lines):
+              if (' ERROR ' in line or ' WARN ' in line) and 'GlobalExceptionHandler' not in line:
+                  text = ' / '.join(part.strip() for part in lines[i:i + 4])[:900]
+                  key = text[60:220]
+                  if key not in seen:
+                      seen.append(key)
+                      print(f"::warning title=Logged problem {len(seen)}::{text}")
+              if len(seen) >= 9:
+                  break
           PY
 
       - name: Delete Neon branch
