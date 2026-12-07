@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { createBrowserRouter, type RouteObject } from 'react-router'
+import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 import { MarketingLayout } from '@/components/layout/marketing-layout'
 import { PageLoader } from '@/components/common/page-loader'
 import LandingPage from '@/pages/landing-page'
@@ -70,7 +70,9 @@ export const routes: RouteObject[] = [
                 path: 'teams/:id',
                 lazy: page(() => import('@/pages/app/teams/team-page')),
                 children: [
-                  { index: true, lazy: page(() => import('@/pages/app/teams/team-members-page')) },
+                  { index: true, element: <Navigate to="chat" replace /> },
+                  { path: 'chat', lazy: page(() => import('@/pages/app/teams/team-chat-page')) },
+                  { path: 'members', lazy: page(() => import('@/pages/app/teams/team-members-page')) },
                   { path: 'activity', lazy: page(() => import('@/pages/app/teams/team-activity-page')) },
                 ],
               },

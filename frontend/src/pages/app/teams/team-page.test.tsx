@@ -11,14 +11,14 @@ import TeamActivityPage from './team-activity-page'
 import TeamMembersPage from './team-members-page'
 import TeamPage from './team-page'
 
-function renderTeam(path = '/app/teams/team-1') {
+function renderTeam(path = '/app/teams/team-1/members') {
   const router = createMemoryRouter(
     [
       {
         path: '/app/teams/:id',
         element: <TeamPage now={new Date('2026-12-07T10:00:00Z')} />,
         children: [
-          { index: true, element: <TeamMembersPage /> },
+          { path: 'members', element: <TeamMembersPage /> },
           { path: 'activity', element: <TeamActivityPage /> },
         ],
       },

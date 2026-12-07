@@ -19,6 +19,9 @@ import { Textarea } from '@/components/ui/textarea'
 import { ApplicationCard } from '@/features/applications/components/application-inbox'
 import { ApplicationStatusBadge } from '@/features/applications/components/application-status-badge'
 import type { ApplicationStatus, ReceivedApplication } from '@/features/applications/types'
+import { ChatComposer } from '@/features/chat/components/chat-composer'
+import { ChatMessageItem } from '@/features/chat/components/chat-message-item'
+import type { ChatMessage } from '@/features/chat/types'
 import { IdeaCard } from '@/features/ideas/components/idea-card'
 import { NotificationItem } from '@/features/notifications/components/notification-item'
 import { UnreadBadge } from '@/features/notifications/components/unread-badge'
@@ -119,6 +122,27 @@ const sampleNotifications: AppNotification[] = [
     read: true,
     createdAt: new Date(PREVIEW_NOW.getTime() - 26 * 3_600_000).toISOString(),
   },
+]
+
+const designRiya = { id: 'design-owner', username: 'riya', displayName: 'Riya Sharma', avatarUrl: null }
+const designArjun = { id: 'design-user', username: 'arjun', displayName: 'Arjun Rao', avatarUrl: null }
+const minutesAgo = (minutes: number) => new Date(PREVIEW_NOW.getTime() - minutes * 60_000).toISOString()
+const chatSample = (id: string, sender: ChatMessage['sender'], body: string | null, minutes: number, extra: Partial<ChatMessage> = {}): ChatMessage => ({
+  id,
+  teamId: 'design-team',
+  sender,
+  body,
+  createdAt: minutesAgo(minutes),
+  editedAt: null,
+  deleted: false,
+  ...extra,
+})
+// Rows as the chat log shows them: a run from one person, an edited message, your own (editable) and a deleted one.
+const sampleChat: { message: ChatMessage; startsGroup: boolean }[] = [
+  { message: chatSample('design-c1', designRiya, 'Welcome aboard! The repo invite is on its way.', 40), startsGroup: true },
+  { message: chatSample('design-c2', designRiya, 'Standup at 6 pm IST works for everyone?', 39, { editedAt: minutesAgo(38) }), startsGroup: false },
+  { message: chatSample('design-c3', designArjun, 'Works for me. I will start with the API schema.', 5), startsGroup: true },
+  { message: chatSample('design-c4', designArjun, null, 4, { deleted: true }), startsGroup: false },
 ]
 
 function SkillMultiSelectDemo({ skills }: { skills: Skill[] }) {
@@ -355,6 +379,29 @@ export default function DesignPage() {
               <NotificationItem key={item.id} notification={item} now={PREVIEW_NOW} />
             ))}
           </ul>
+        </div>
+      </Section>
+
+      <Section title="Chat">
+        <div className="grid gap-6 lg:grid-cols-2">
+          <ul className="rounded-xl border border-border bg-card px-2 pb-3 shadow-xs">
+            {sampleChat.map(({ message, startsGroup }) => (
+              <ChatMessageItem
+                key={message.id}
+                message={message}
+                startsGroup={startsGroup}
+                isMine={message.sender?.id === designArjun.id}
+                canModerate={false}
+                now={PREVIEW_NOW}
+                onEdit={async () => toast.success('Edit saved (preview)')}
+                onDelete={() => toast('Delete asks for confirmation in the app')}
+              />
+            ))}
+          </ul>
+          <div className="space-y-2">
+            <p className="font-mono text-xs text-muted-foreground">Composer (Enter sends, Shift+Enter adds a line)</p>
+            <ChatComposer placeholder="Message Lecture Lens" onSend={async (body) => toast.success(`Sent: ${body}`)} />
+          </div>
         </div>
       </Section>
 

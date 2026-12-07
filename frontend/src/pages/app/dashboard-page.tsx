@@ -17,6 +17,8 @@ import { useMarkRead, useNotifications } from '@/features/notifications/api'
 import { NotificationItem } from '@/features/notifications/components/notification-item'
 import { useMyProfile } from '@/features/profile/api'
 import { ProfileChecklistCard } from '@/features/profile/components/profile-checklist-card'
+import { useChatUnread } from '@/features/chat/api'
+import { UnreadMessages } from '@/features/chat/components/unread-messages'
 import { useMyTeams } from '@/features/teams/api'
 import { formatRelative } from '@/lib/format'
 import { utcOffsetLabel } from '@/lib/timezones'
@@ -107,6 +109,7 @@ function InboxBanner() {
 
 function TeamsCard() {
   const teams = useMyTeams()
+  const unread = useChatUnread()
   return (
     <DashboardCard id="teams-title" title="My teams" action={<SeeAll to="/app/teams" label="See all teams" />}>
       {teams.isPending ? (
@@ -124,7 +127,10 @@ function TeamsCard() {
                   <span className="block truncate font-medium">{team.name}</span>
                   <span className="block truncate font-mono text-xs text-muted-foreground">{team.roleTitle}</span>
                 </span>
-                <IdeaStatusBadge status={team.ideaStatus} />
+                <span className="flex shrink-0 items-center gap-2">
+                  <UnreadMessages count={unread.data?.get(team.id)} />
+                  <IdeaStatusBadge status={team.ideaStatus} />
+                </span>
               </Link>
             </li>
           ))}

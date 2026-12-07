@@ -17,6 +17,8 @@ import {
 } from '@/components/ui/dialog'
 import { ideaKeys } from '@/features/ideas/api'
 import { IdeaStatusBadge } from '@/features/ideas/components/idea-status-badge'
+import { UnreadMessages } from '@/features/chat/components/unread-messages'
+import { useChatUnread } from '@/features/chat/api'
 import { teamKeys, teamsApi, useTeam } from '@/features/teams/api'
 import { cn } from '@/lib/utils'
 import { useDocumentTitle } from '@/lib/use-document-title'
@@ -31,7 +33,7 @@ const tabClass = ({ isActive }: { isActive: boolean }) =>
   )
 
 /**
- * A team's frame: name, status, leave, and tabs (Members, Activity). Members only; anyone else sees
+ * A team's frame: name, status, leave, and tabs (Chat, Members, Activity). Members only; anyone else sees
  * "not available" (the server answers 404).
  */
 export default function TeamPage({ now }: { now?: Date }) {
@@ -39,6 +41,7 @@ export default function TeamPage({ now }: { now?: Date }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const team = useTeam(id)
+  const unread = useChatUnread(team.isSuccess)
   useDocumentTitle(team.data?.name)
   const [confirmLeave, setConfirmLeave] = useState(false)
 
@@ -104,7 +107,11 @@ export default function TeamPage({ now }: { now?: Date }) {
       </div>
 
       <nav aria-label="Team sections" className="mt-8 flex gap-6 border-b border-border">
-        <NavLink to={`/app/teams/${data.id}`} end className={tabClass}>
+        <NavLink to={`/app/teams/${data.id}/chat`} className={tabClass}>
+          Chat
+          <UnreadMessages count={unread.data?.get(data.id)} className="ml-1.5" />
+        </NavLink>
+        <NavLink to={`/app/teams/${data.id}/members`} className={tabClass}>
           Members
         </NavLink>
         <NavLink to={`/app/teams/${data.id}/activity`} className={tabClass}>

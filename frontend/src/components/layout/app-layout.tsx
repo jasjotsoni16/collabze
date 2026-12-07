@@ -29,6 +29,7 @@ import { session } from '@/features/auth/session'
 import { useCurrentUser } from '@/features/auth/use-session'
 import { useUnreadCount } from '@/features/notifications/api'
 import { UnreadBadge } from '@/features/notifications/components/unread-badge'
+import { useLiveUpdates } from '@/realtime/live-updates'
 import { unreadLabel } from '@/features/notifications/describe'
 import { cn } from '@/lib/utils'
 
@@ -177,6 +178,7 @@ export function AppLayout() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const user = useCurrentUser()
   const signOut = useSignOut()
+  useLiveUpdates()
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_1fr]">

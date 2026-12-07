@@ -5,6 +5,8 @@ import { EmptyState, ErrorState, ListSkeleton } from '@/components/common/states
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { IdeaStatusBadge } from '@/features/ideas/components/idea-status-badge'
+import { useChatUnread } from '@/features/chat/api'
+import { UnreadMessages } from '@/features/chat/components/unread-messages'
 import { useMyTeams } from '@/features/teams/api'
 import { useDocumentTitle } from '@/lib/use-document-title'
 
@@ -12,6 +14,7 @@ import { useDocumentTitle } from '@/lib/use-document-title'
 export default function MyTeamsPage() {
   useDocumentTitle('My teams')
   const teams = useMyTeams()
+  const unread = useChatUnread()
 
   return (
     <div>
@@ -53,6 +56,7 @@ export default function MyTeamsPage() {
                       {team.roleTitle} · {team.memberCount} {team.memberCount === 1 ? 'member' : 'members'}
                     </p>
                   </div>
+                  <UnreadMessages count={unread.data?.get(team.id)} />
                   <ChevronRight className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} aria-hidden="true" />
                 </Link>
               </li>

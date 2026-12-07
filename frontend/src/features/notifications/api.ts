@@ -2,8 +2,8 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteD
 import { api } from '@/api/client'
 import type { NotificationPage } from './types'
 
-/** Until live updates arrive (Phase 7), the unread count is polled this often. */
-export const UNREAD_POLL_MS = 60_000
+/** New notifications are pushed live; this slow poll only covers a connection that silently stopped. */
+export const UNREAD_POLL_MS = 5 * 60_000
 
 export const notificationKeys = {
   all: ['notifications'] as const,
@@ -33,8 +33,8 @@ export function useNotifications() {
 }
 
 /**
- * Unread count for the badge. Polled, and refetched when the tab regains focus; when it changes, the list is
- * marked stale so it shows the new ones next time it is opened.
+ * Unread count for the badge. Pushes refresh it (see `useLiveUpdates`); it is also refetched on focus and slowly
+ * polled. When it changes, the list is marked stale so it shows the new ones next time it is opened.
  */
 export function useUnreadCount() {
   const queryClient = useQueryClient()
