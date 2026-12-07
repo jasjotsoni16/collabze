@@ -90,6 +90,16 @@ class IdeaController {
         return ideaService.reopen(id, userId);
     }
 
+    /** Owner moves a live idea between recruiting, building and shipped. */
+    @PostMapping("/ideas/{id}/status")
+    IdeaDetail changeStatus(@PathVariable UUID id, @CurrentUserId UUID userId,
+            @Valid @RequestBody StatusRequest request) {
+        return ideaService.changeStatus(id, userId, request.status());
+    }
+
+    record StatusRequest(@NotNull(message = "Choose a status.") IdeaStatus status) {
+    }
+
     @GetMapping("/me/ideas")
     List<IdeaSummary> mine(@CurrentUserId UUID userId) {
         return ideaService.ownedBy(userId);

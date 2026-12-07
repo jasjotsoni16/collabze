@@ -17,10 +17,12 @@ class IdeaViews {
 
     private final UserService users;
     private final SkillService skills;
+    private final IdeaMembership membership;
 
-    IdeaViews(UserService users, SkillService skills) {
+    IdeaViews(UserService users, SkillService skills, IdeaMembership membership) {
         this.users = users;
         this.skills = skills;
+        this.membership = membership;
     }
 
     List<IdeaSummary> summaries(List<Idea> ideas) {
@@ -32,11 +34,19 @@ class IdeaViews {
         Member owner = users.members(List.of(idea.getOwnerId())).get(idea.getOwnerId());
         IdeaSummary s = summary(idea, owner);
         boolean isOwner = idea.getOwnerId().equals(viewerId);
-        // Team members join the owner here once teams exist (Phase 5).
-        boolean canSeeDetails = isOwner;
+        boolean isMember = isOwner || (viewerId != null && membership.isMember(idea.getId(), viewerId));
+        boolean canSeeDetails = isMember;
         return new IdeaDetail(s.id(), s.title(), s.summary(), s.stage(), s.status(), s.owner(), s.roles(), s.stack(),
                 s.commitment(), s.createdAt(), idea.getUpdatedAt(), canSeeDetails ? idea.getDetails() : null,
-                new IdeaDetail.Viewer(isOwner, canSeeDetails), idea.getVersion());
+                new IdeaDetail.Viewer(isOwner, isMember, canSeeDetails), idea.getVersion());
+    }
+
+    IdeaRef ref(Idea idea) {
+        return new IdeaRef(idea.getId(), idea.getOwnerId(), idea.getTitle(), idea.getStatus(), idea.getOwnerRole(),
+                idea.getRoles().stream()
+                        .map(role -> new IdeaRef.Role(role.getId(), role.getTitle(), role.getSlots(), role.getFilled(),
+                                java.util.Set.copyOf(role.getSkillIds())))
+                        .toList());
     }
 
     private IdeaSummary summary(Idea idea, Member owner) {

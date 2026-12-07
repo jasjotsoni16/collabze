@@ -27,7 +27,10 @@ class IdeaSearch {
     }
 
     Result search(IdeaQuery query) {
-        List<String> where = new ArrayList<>(List.of("i.status in ('OPEN', 'TEAM_FORMING')"));
+        // Recruiting, with at least one open place left.
+        List<String> where = new ArrayList<>(List.of("i.status in ('OPEN', 'TEAM_FORMING')",
+                "exists (select 1 from idea_roles open_role where open_role.idea_id = i.id"
+                        + " and open_role.filled < open_role.slots)"));
         Map<String, Object> params = new HashMap<>();
         String order = "i.created_at desc, i.id desc";
 

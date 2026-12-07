@@ -96,6 +96,8 @@ app:
   ideas:
     max-active-per-owner: 5
     create-limit: { capacity: 10, period: 24h }
+  applications:
+    submit-limit: { capacity: 20, period: 24h }
   storage:
     # Uploaded files on local disk (gitignored). Production storage is decided at launch (Phase 9).
     local-dir: ${STORAGE_DIR:./.data/uploads}

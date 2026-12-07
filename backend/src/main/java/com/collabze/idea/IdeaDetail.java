@@ -27,7 +27,7 @@ public record IdeaDetail(
         Viewer viewer,
         long version) {
 
-    /** What the viewer may do. Members (the owner, and team members once teams exist) see the details. */
-    public record Viewer(boolean isOwner, boolean canSeeDetails) {
+    /** What the viewer may do. Team members (the owner included) see the details. */
+    public record Viewer(boolean isOwner, boolean isMember, boolean canSeeDetails) {
     }
 }

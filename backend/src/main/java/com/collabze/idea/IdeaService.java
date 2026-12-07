@@ -104,6 +104,63 @@ public class IdeaService {
         return views.detail(ideas.saveAndFlush(idea), userId);
     }
 
+    /**
+     * Changes the stage of a live idea the owner runs: {@code IN_PROGRESS} stops recruiting while the team builds,
+     * {@code TEAM_FORMING} recruits again, {@code SHIPPED} marks it finished (final).
+     */
+    @Transactional
+    public IdeaDetail changeStatus(UUID ideaId, UUID userId, IdeaStatus target) {
+        Idea idea = owned(ideaId, userId);
+        IdeaStatus current = idea.getStatus();
+        boolean allowed = switch (target) {
+            case IN_PROGRESS -> IdeaStatus.RECRUITING.contains(current);
+            case TEAM_FORMING -> current == IdeaStatus.IN_PROGRESS;
+            case SHIPPED -> current.isActive();
+            default -> false;
+        };
+        if (!allowed) {
+            throw new ApiException(HttpStatus.CONFLICT, "Not possible now",
+                    "An idea that is " + current.name().toLowerCase().replace('_', ' ') + " cannot move to "
+                            + target.name().toLowerCase().replace('_', ' ') + ".",
+                    "invalid_status_change");
+        }
+        idea.changeStatus(target);
+        idea.touch(clock.instant());
+        return views.detail(ideas.saveAndFlush(idea), userId);
+    }
+
+    /** The idea with its roles, for applications and teams. */
+    @Transactional(readOnly = true)
+    public IdeaRef ref(UUID ideaId) {
+        return views.ref(find(ideaId));
+    }
+
+    @Transactional(readOnly = true)
+    public java.util.Map<UUID, IdeaRef> refs(java.util.Collection<UUID> ideaIds) {
+        return ideas.findAllById(ideaIds).stream().map(views::ref)
+                .collect(Collectors.toMap(IdeaRef::id, Function.identity()));
+    }
+
+    /**
+     * Takes one open place in a role as part of the caller's transaction.
+     *
+     * @return false when the role was already full; the caller must then roll back what it did
+     */
+    @Transactional
+    public boolean claimPlace(UUID ideaId, UUID roleId) {
+        boolean claimed = ideas.claimPlace(roleId) == 1;
+        if (claimed) {
+            ideas.markTeamForming(ideaId);
+        }
+        return claimed;
+    }
+
+    /** Gives a place back when a member leaves or is removed. */
+    @Transactional
+    public void releasePlace(UUID roleId) {
+        ideas.releasePlace(roleId);
+    }
+
     /** @param viewerId null for anonymous visitors */
     @Transactional(readOnly = true)
     public IdeaDetail detail(UUID ideaId, UUID viewerId) {
