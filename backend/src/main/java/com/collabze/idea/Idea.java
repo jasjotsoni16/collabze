@@ -33,7 +33,7 @@ class Idea {
     @UuidGenerator(style = UuidGenerator.Style.VERSION_7)
     private UUID id;
 
-    @Column(name = "owner_id", nullable = false, updatable = false)
+    @Column(name = "owner_id", nullable = false)
     private UUID ownerId;
 
     @Column(nullable = false)
@@ -128,6 +128,12 @@ class Idea {
     /** Must be called after any change to the roles, so search sees the new titles. */
     void refreshRoleTitles() {
         roleTitles = roles.stream().map(IdeaRole::getTitle).collect(Collectors.joining(" "));
+    }
+
+    /** A new owner takes over the idea, doing {@code ownerRole} on the team. */
+    void handOver(UUID newOwnerId, String ownerRole) {
+        this.ownerId = newOwnerId;
+        this.ownerRole = ownerRole;
     }
 
     void changeStatus(IdeaStatus status) {

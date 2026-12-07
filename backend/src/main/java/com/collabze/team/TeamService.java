@@ -13,6 +13,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,13 +31,16 @@ public class TeamService {
     private final IdeaService ideas;
     private final UserService users;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
-    TeamService(TeamStore store, TeamAccessService access, IdeaService ideas, UserService users, Clock clock) {
+    TeamService(TeamStore store, TeamAccessService access, IdeaService ideas, UserService users, Clock clock,
+            ApplicationEventPublisher events) {
         this.store = store;
         this.access = access;
         this.ideas = ideas;
         this.users = users;
         this.clock = clock;
+        this.events = events;
     }
 
     /**
@@ -49,18 +53,26 @@ public class TeamService {
     @Transactional
     public UUID join(IdeaRef idea, UUID userId, UUID roleId, String roleTitle) {
         Instant now = clock.instant();
-        UUID teamId = store.ensureTeam(idea.id(), truncate(idea.title(), 100), now);
+        String name = truncate(idea.title(), 100);
+        UUID teamId = store.ensureTeam(idea.id(), name, now);
         store.join(teamId, idea.ownerId(), null, truncate(idea.ownerRole(), 60), TeamRole.OWNER, now);
         if (!store.join(teamId, userId, roleId, roleTitle, TeamRole.MEMBER, now)) {
             throw new ApiException(HttpStatus.CONFLICT, "Already on the team",
                     "This person is already on the team.", "already_member");
         }
+        events.publishEvent(new MemberJoined(teamId, idea.id(), name, userId, roleTitle, idea.ownerId()));
         return teamId;
     }
 
     @Transactional(readOnly = true)
     public java.util.Optional<UUID> teamIdForIdea(UUID ideaId) {
         return store.findTeamIdByIdea(ideaId);
+    }
+
+    /** Everyone on the team now, owner first. */
+    @Transactional(readOnly = true)
+    public List<UUID> activeMemberIds(UUID teamId) {
+        return store.activeMembers(teamId).stream().map(TeamStore.MemberRow::userId).toList();
     }
 
     /** The teams I am on, newest first. */
@@ -111,7 +123,7 @@ public class TeamService {
             throw new ApiException(HttpStatus.CONFLICT, "Owners stay",
                     "You own this idea, so you cannot leave its team. Close the idea instead.", "owner_cannot_leave");
         }
-        depart(teamId, userId);
+        depart(teamId, userId, null);
     }
 
     /** The owner removes a member, which frees their place for someone new. */
@@ -123,7 +135,28 @@ public class TeamService {
                     "owner_cannot_leave");
         }
         store.activeMember(teamId, memberId).orElseThrow(() -> new NotFoundException("Member not found."));
-        depart(teamId, memberId);
+        depart(teamId, memberId, ownerId);
+    }
+
+    /**
+     * The owner hands the idea and the team to another member and stays on as a member, keeping their role title.
+     *
+     * @throws ApiException {@code too_many_ideas} when the new owner already runs the maximum number of live ideas
+     */
+    @Transactional
+    public void transferOwnership(UUID teamId, UUID ownerId, UUID newOwnerId) {
+        TeamMembership owner = access.requireOwner(teamId, ownerId);
+        if (ownerId.equals(newOwnerId)) {
+            throw new ApiException(HttpStatus.CONFLICT, "Already the owner", "You already own this team.",
+                    "already_owner");
+        }
+        TeamStore.MemberRow next = store.activeMember(teamId, newOwnerId)
+                .orElseThrow(() -> new NotFoundException("Member not found."));
+        ideas.transferOwnership(owner.ideaId(), ownerId, newOwnerId, next.roleTitle(), next.roleId());
+        store.setTeamRole(teamId, ownerId, TeamRole.MEMBER);
+        store.setTeamRole(teamId, newOwnerId, TeamRole.OWNER);
+        String name = store.findTeam(teamId).map(TeamStore.TeamRow::name).orElse("");
+        events.publishEvent(new OwnershipTransferred(teamId, owner.ideaId(), name, ownerId, newOwnerId));
     }
 
     /** Projects a member is on (public, for their profile), newest first; closed ideas are left out. */
@@ -144,11 +177,16 @@ public class TeamService {
                 .toList();
     }
 
-    private void depart(UUID teamId, UUID userId) {
+    private void depart(UUID teamId, UUID userId, UUID removedBy) {
         TeamStore.MemberRow row = store.activeMember(teamId, userId).orElseThrow(TeamAccessService::notFound);
-        if (store.markLeft(teamId, userId, clock.instant()) && row.roleId() != null) {
+        if (!store.markLeft(teamId, userId, clock.instant())) {
+            return;  // a parallel request already took them off the team
+        }
+        if (row.roleId() != null) {
             ideas.releasePlace(row.roleId());
         }
+        String name = store.findTeam(teamId).map(TeamStore.TeamRow::name).orElse("");
+        events.publishEvent(new MemberDeparted(teamId, row.ideaId(), name, userId, row.roleTitle(), removedBy));
     }
 
     private static String truncate(String value, int max) {

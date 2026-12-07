@@ -47,6 +47,10 @@ spring:
 
   modulith:
     events:
+      # Finished publications are deleted, so the table only holds events whose listener has not succeeded yet;
+      # those are delivered again when the app restarts.
+      completion-mode: delete
+      republish-outstanding-events-on-restart: true
       jdbc:
         # The event_publication table is created by our own Flyway migration.
         schema-initialization:

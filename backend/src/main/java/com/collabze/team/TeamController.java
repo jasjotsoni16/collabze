@@ -1,6 +1,8 @@
 package com.collabze.team;
 
 import com.collabze.common.web.CurrentUserId;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
@@ -8,6 +10,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -42,6 +45,17 @@ class TeamController {
     ResponseEntity<Void> remove(@PathVariable UUID id, @PathVariable UUID memberId, @CurrentUserId UUID userId) {
         teams.remove(id, userId, memberId);
         return ResponseEntity.noContent().build();
+    }
+
+    /** The owner hands the idea and team to another member; returns the team as the former owner now sees it. */
+    @PostMapping("/teams/{id}/owner")
+    TeamDetail transfer(@PathVariable UUID id, @Valid @RequestBody TransferRequest request,
+            @CurrentUserId UUID userId) {
+        teams.transferOwnership(id, userId, request.memberId());
+        return teams.team(id, userId);
+    }
+
+    record TransferRequest(@NotNull(message = "Choose the new owner.") UUID memberId) {
     }
 
     /** Public: the projects on someone's profile. */

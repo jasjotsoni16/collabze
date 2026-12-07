@@ -11,6 +11,10 @@ spring:
   flyway:
     # Only the test profile may wipe the schema; the suite runs clean + migrate once per Spring context.
     clean-disabled: false
+  modulith:
+    events:
+      # Tables are truncated between classes; never replay another run's events.
+      republish-outstanding-events-on-restart: false
 
 app:
   frontend-url: http://localhost:5173

@@ -17,6 +17,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +26,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class IdeaService {
 
+    /** Same limit as the post form's "skills you bring". */
+    private static final int MAX_OWNER_SKILLS = 5;
+
     private final IdeaRepository ideas;
     private final IdeaSearch search;
     private final IdeaViews views;
@@ -32,9 +36,10 @@ public class IdeaService {
     private final RateLimiter rateLimiter;
     private final IdeaProperties properties;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
     IdeaService(IdeaRepository ideas, IdeaSearch search, IdeaViews views, SkillService skills,
-            RateLimiter rateLimiter, IdeaProperties properties, Clock clock) {
+            RateLimiter rateLimiter, IdeaProperties properties, Clock clock, ApplicationEventPublisher events) {
         this.ideas = ideas;
         this.search = search;
         this.views = views;
@@ -42,6 +47,7 @@ public class IdeaService {
         this.rateLimiter = rateLimiter;
         this.properties = properties;
         this.clock = clock;
+        this.events = events;
     }
 
     /**
@@ -86,9 +92,7 @@ public class IdeaService {
             throw new ApiException(HttpStatus.CONFLICT, "Already closed", "This idea is already closed.",
                     "idea_closed");
         }
-        idea.changeStatus(IdeaStatus.ABANDONED);
-        idea.touch(clock.instant());
-        return views.detail(ideas.saveAndFlush(idea), userId);
+        return move(idea, IdeaStatus.ABANDONED, userId);
     }
 
     @Transactional
@@ -99,9 +103,7 @@ public class IdeaService {
                     "idea_not_closed");
         }
         requireRoomForAnotherIdea(userId);
-        idea.changeStatus(IdeaStatus.OPEN);
-        idea.touch(clock.instant());
-        return views.detail(ideas.saveAndFlush(idea), userId);
+        return move(idea, IdeaStatus.OPEN, userId);
     }
 
     /**
@@ -124,9 +126,48 @@ public class IdeaService {
                             + target.name().toLowerCase().replace('_', ' ') + ".",
                     "invalid_status_change");
         }
+        return move(idea, target, userId);
+    }
+
+    private IdeaDetail move(Idea idea, IdeaStatus target, UUID userId) {
+        IdeaStatus from = idea.getStatus();
         idea.changeStatus(target);
         idea.touch(clock.instant());
-        return views.detail(ideas.saveAndFlush(idea), userId);
+        Idea saved = ideas.saveAndFlush(idea);
+        events.publishEvent(new IdeaStatusChanged(saved.getId(), saved.getTitle(), saved.getOwnerId(), from, target));
+        return views.detail(saved, userId);
+    }
+
+    /**
+     * Hands a live idea to another person (a member of its team; the team module checks that). The new owner's
+     * job on the team becomes the owner role, and the skills of the role they filled become the owner's skills.
+     *
+     * @throws ApiException {@code too_many_ideas} when the new owner already runs the maximum number of live ideas
+     */
+    @Transactional
+    public void transferOwnership(UUID ideaId, UUID fromUserId, UUID toUserId, String ownerRole, UUID roleId) {
+        Idea idea = owned(ideaId, fromUserId);
+        if (!idea.getStatus().isActive()) {
+            throw new ApiException(HttpStatus.CONFLICT, "Already closed",
+                    "A closed idea cannot change owner.", "idea_closed");
+        }
+        if (ideas.countByOwnerIdAndStatusIn(toUserId, IdeaStatus.ACTIVE) >= properties.maxActivePerOwner()) {
+            throw new ApiException(HttpStatus.CONFLICT, "Too many live ideas",
+                    "They already run " + properties.maxActivePerOwner() + " ideas, the most anyone can run at once.",
+                    "too_many_ideas");
+        }
+        Set<UUID> roleSkills = idea.getRoles().stream()
+                .filter(role -> role.getId().equals(roleId))
+                .findFirst()
+                .map(role -> role.getSkillIds().stream().limit(MAX_OWNER_SKILLS)
+                        .collect(Collectors.toCollection(LinkedHashSet::new)))
+                .orElseGet(LinkedHashSet::new);
+        idea.handOver(toUserId, ownerRole);
+        if (!roleSkills.isEmpty()) {
+            idea.replaceSkills(IdeaSkill.Kind.OWNER, roleSkills);
+        }
+        idea.touch(clock.instant());
+        ideas.saveAndFlush(idea);
     }
 
     /** The idea with its roles, for applications and teams. */

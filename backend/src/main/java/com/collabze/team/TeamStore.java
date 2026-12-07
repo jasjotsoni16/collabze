@@ -128,6 +128,11 @@ class TeamStore {
                 .param("teamId", teamId).param("userId", userId).param("now", utc(now)).update() == 1;
     }
 
+    void setTeamRole(UUID teamId, UUID userId, TeamRole teamRole) {
+        jdbc.sql("update team_members set team_role = :teamRole where team_id = :teamId and user_id = :userId")
+                .param("teamRole", teamRole.name()).param("teamId", teamId).param("userId", userId).update();
+    }
+
     /** Records activity, at most once per {@code every} so reading a page does not write each time. */
     void touch(UUID teamId, UUID userId, Instant now, java.time.Duration every) {
         jdbc.sql("""

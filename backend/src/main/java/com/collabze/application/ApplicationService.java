@@ -24,6 +24,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,10 +47,11 @@ public class ApplicationService {
     private final RateLimiter rateLimiter;
     private final ApplicationProperties properties;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
     ApplicationService(ApplicationRepository applications, IdeaService ideas, TeamService teams,
             TeamAccessService teamAccess, UserService users, RateLimiter rateLimiter,
-            ApplicationProperties properties, Clock clock) {
+            ApplicationProperties properties, Clock clock, ApplicationEventPublisher events) {
         this.applications = applications;
         this.ideas = ideas;
         this.teams = teams;
@@ -58,6 +60,7 @@ public class ApplicationService {
         this.rateLimiter = rateLimiter;
         this.properties = properties;
         this.clock = clock;
+        this.events = events;
     }
 
     @Transactional
@@ -86,6 +89,8 @@ public class ApplicationService {
         try {
             RoleApplication saved = applications.saveAndFlush(
                     new RoleApplication(ideaId, roleId, applicantId, message.trim(), clock.instant()));
+            events.publishEvent(new ApplicationSubmitted(saved.getId(), idea.id(), idea.title(), idea.ownerId(),
+                    applicantId, role.title()));
             return sent(saved, idea, null);
         } catch (DataIntegrityViolationException raced) {
             throw alreadyApplied();  // a second request slipped past the check; the unique index caught it
@@ -118,7 +123,9 @@ public class ApplicationService {
         if (!ideas.claimPlace(idea.id(), role.id())) {
             throw roleFull(role);
         }
-        teams.join(idea, application.getApplicantId(), role.id(), role.title());
+        UUID teamId = teams.join(idea, application.getApplicantId(), role.id(), role.title());
+        events.publishEvent(new ApplicationDecided(applicationId, idea.id(), idea.title(), ownerId,
+                application.getApplicantId(), role.title(), ApplicationStatus.ACCEPTED, teamId));
         return received(applications.findById(applicationId).orElseThrow(), idea);
     }
 
@@ -126,7 +133,11 @@ public class ApplicationService {
     public Received reject(UUID applicationId, UUID ownerId) {
         RoleApplication application = ownedApplication(applicationId, ownerId);
         decideOrConflict(application, ApplicationStatus.REJECTED);
-        return received(applications.findById(applicationId).orElseThrow(), ideas.ref(application.getIdeaId()));
+        IdeaRef idea = ideas.ref(application.getIdeaId());
+        String roleTitle = idea.role(application.getRoleId()).map(IdeaRef.Role::title).orElse("");
+        events.publishEvent(new ApplicationDecided(applicationId, idea.id(), idea.title(), ownerId,
+                application.getApplicantId(), roleTitle, ApplicationStatus.REJECTED, null));
+        return received(applications.findById(applicationId).orElseThrow(), idea);
     }
 
     /** Applications to an idea, for its owner only (anyone else gets 404). Pending first, oldest first. */
