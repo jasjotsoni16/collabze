@@ -1,9 +1,10 @@
+import type { ReactNode } from 'react'
 import { Outlet, ScrollRestoration } from 'react-router'
 import { SiteFooter } from '@/components/marketing/site-footer'
 import { SiteHeader } from '@/components/marketing/site-header'
 
-/** Public pages: marketing header, page content, footer. */
-export function MarketingLayout() {
+/** Public pages: marketing header, page content (the route's, unless `children` is given), footer. */
+export function MarketingLayout({ children }: { children?: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <a
@@ -14,7 +15,7 @@ export function MarketingLayout() {
       </a>
       <SiteHeader />
       <main id="main" className="flex-1">
-        <Outlet />
+        {children ?? <Outlet />}
       </main>
       <SiteFooter />
       <ScrollRestoration />

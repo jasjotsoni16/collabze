@@ -17,6 +17,10 @@ import { Label } from '@/components/ui/label'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
 import { IdeaCard } from '@/features/ideas/components/idea-card'
+import { IdeaStatusBadge } from '@/features/ideas/components/idea-status-badge'
+import type { IdeaStatus } from '@/features/ideas/types'
+import { SkillMultiSelect } from '@/features/skills/components/skill-multi-select'
+import { Pagination } from '@/components/common/pagination'
 import { SkillPicker } from '@/features/skills/components/skill-picker'
 import { SkillLevelMeter, SkillTag } from '@/features/skills/components/skill-tag'
 import { LEVEL_LABELS, LEVELS, type Skill, type SkillChoice } from '@/features/skills/types'
@@ -60,6 +64,13 @@ function SkillPickerDemo() {
     { skillId: 'figma', level: 'BEGINNER' },
   ])
   return <SkillPicker skills={sampleSkills} value={value} onChange={setValue} />
+}
+
+const STATUSES: IdeaStatus[] = ['OPEN', 'TEAM_FORMING', 'IN_PROGRESS', 'SHIPPED', 'ABANDONED']
+
+function SkillMultiSelectDemo({ skills }: { skills: Skill[] }) {
+  const [value, setValue] = useState<string[]>(skills.slice(0, 2).map((skill) => skill.id))
+  return <SkillMultiSelect label="Skills for the demo role" skills={skills} value={value} onChange={setValue} max={4} />
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -233,6 +244,30 @@ export default function DesignPage() {
             </dl>
           </div>
           <SkillPickerDemo />
+        </div>
+      </Section>
+
+      <Section title="Ideas">
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div className="space-y-6">
+            <div>
+              <p className="mb-2 font-mono text-xs text-muted-foreground">Status badges</p>
+              <div className="flex flex-wrap gap-2">
+                {STATUSES.map((status) => (
+                  <IdeaStatusBadge key={status} status={status} />
+                ))}
+              </div>
+            </div>
+            <div>
+              <p className="mb-2 font-mono text-xs text-muted-foreground">Skill multi-select (max 4)</p>
+              <SkillMultiSelectDemo skills={sampleSkills} />
+            </div>
+            <div>
+              <p className="mb-2 font-mono text-xs text-muted-foreground">Pagination</p>
+              <Pagination page={1} totalPages={4} hrefFor={(page) => `/design?page=${page + 1}`} />
+            </div>
+          </div>
+          <IdeaCard idea={{ ...heroIdea, status: 'TEAM_FORMING' }} href="/design" now={PREVIEW_NOW} />
         </div>
       </Section>
 

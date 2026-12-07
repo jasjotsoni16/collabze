@@ -1,4 +1,5 @@
 import type { IdeaSummary } from '@/features/ideas/types'
+import type { Skill, SkillCategory } from '@/features/skills/types'
 
 /*
  * Illustrative content for the landing page. It is rendered with the real product components
@@ -9,18 +10,58 @@ import type { IdeaSummary } from '@/features/ideas/types'
 /** Fixed clock so "posted 2 days ago" stays stable in the static preview. */
 export const PREVIEW_NOW = new Date('2026-12-06T12:00:00Z')
 
+/** A skill shaped like the API's, for the illustrative previews only. */
+function sampleSkill(name: string, category: SkillCategory): Skill {
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+  return { id: `sample-${slug}`, name, slug, category }
+}
+
+export const sampleSkills = {
+  react: sampleSkill('React', 'FRONTEND'),
+  python: sampleSkill('Python', 'LANGUAGE'),
+  springBoot: sampleSkill('Spring Boot', 'BACKEND'),
+  postgres: sampleSkill('PostgreSQL', 'BACKEND'),
+  figma: sampleSkill('Figma', 'DESIGN'),
+  uxResearch: sampleSkill('UX research', 'DESIGN'),
+  flutter: sampleSkill('Flutter', 'MOBILE'),
+  typescript: sampleSkill('TypeScript', 'LANGUAGE'),
+}
+
 export const heroIdea: IdeaSummary = {
   id: 'preview-lecture-lens',
   title: 'Lecture Lens: searchable transcripts for recorded lectures',
   summary:
     'Upload a lecture recording, get a timestamped transcript and jump straight to the minute your professor explained recursion.',
   stage: 'PROTOTYPE',
-  owner: { displayName: 'Aisha Khan', username: 'aisha', strengths: ['React', 'Python'] },
+  status: 'OPEN',
+  owner: {
+    id: 'sample-aisha',
+    displayName: 'Aisha Khan',
+    username: 'aisha',
+    avatarUrl: null,
+    role: 'Frontend developer',
+    strengths: [sampleSkills.react, sampleSkills.python],
+  },
   roles: [
-    { id: 'backend', title: 'Backend developer', skills: ['Spring Boot', 'PostgreSQL'], slots: 1, filled: 0 },
-    { id: 'design', title: 'Product designer', skills: ['Figma', 'UX research'], slots: 1, filled: 0 },
+    {
+      id: 'backend',
+      title: 'Backend developer',
+      description: null,
+      skills: [sampleSkills.springBoot, sampleSkills.postgres],
+      slots: 1,
+      filled: 0,
+    },
+    {
+      id: 'design',
+      title: 'Product designer',
+      description: null,
+      skills: [sampleSkills.figma, sampleSkills.uxResearch],
+      slots: 1,
+      filled: 0,
+    },
   ],
-  commitment: { hoursPerWeek: 6, durationWeeks: 8, timezoneRange: 'UTC+4 – UTC+9' },
+  stack: [sampleSkills.react, sampleSkills.typescript, sampleSkills.springBoot],
+  commitment: { hoursPerWeek: 6, durationWeeks: 8, timezoneFrom: 4, timezoneTo: 9 },
   createdAt: '2026-12-04T09:30:00Z',
 }
 

@@ -73,9 +73,12 @@ async function requestRefresh(): Promise<SessionResponse | null> {
 
 /** Stores a session returned by login, verify-email, refresh or change-password. */
 function applySession(response: SessionResponse) {
+  const wasSignedOut = state.status !== 'authenticated'
   tokenStore.set(response.accessToken)
   scheduleRefresh(response.expiresAt)
   setState({ status: 'authenticated', user: response.user })
+  // Public pages answer differently once you are signed in (e.g. members-only idea details): refetch them.
+  if (wasSignedOut) void queryClient.invalidateQueries()
 }
 
 /** Exchanges the refresh cookie for a new access token. Resolves to null when there is no valid session. */

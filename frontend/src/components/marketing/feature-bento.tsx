@@ -5,7 +5,7 @@ import { Container } from '@/components/layout/container'
 import { RoleRow } from '@/features/ideas/components/idea-card'
 import { cn } from '@/lib/utils'
 import { SectionHeading } from './section-heading'
-import { boardPreview, chatPreview, heroIdea } from './landing-content'
+import { boardPreview, chatPreview, heroIdea, sampleSkills } from './landing-content'
 
 function Tile({ title, body, children, className }: { title: string; body: string; children: ReactNode; className?: string }) {
   return (
@@ -122,7 +122,7 @@ export function FeatureBento() {
               {heroIdea.roles.map((role) => (
                 <RoleRow key={role.id} role={role} />
               ))}
-              <RoleRow role={{ id: 'mobile', title: 'Mobile developer', skills: ['Flutter'], slots: 2, filled: 1 }} />
+              <RoleRow role={{ id: 'mobile', title: 'Mobile developer', skills: [sampleSkills.flutter], slots: 2, filled: 1 }} />
             </ul>
           </Tile>
 

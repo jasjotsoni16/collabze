@@ -8,10 +8,11 @@ import { useSession } from '@/features/auth/use-session'
 import { cn } from '@/lib/utils'
 
 /*
- * "Explore" and "Showcase" join this list when those pages exist (Phase 4 and Phase 10).
- * Until then the navigation only points at real destinations.
+ * "Showcase" joins this list when that page exists (Phase 10); the navigation only points at real destinations.
+ * Route links use the router; "/#…" links are anchors on the landing page.
  */
 const navLinks = [
+  { href: '/explore', label: 'Explore' },
   { href: '/#how-it-works', label: 'How it works' },
   { href: '/#features', label: 'Features' },
   { href: '/#faq', label: 'FAQ' },
@@ -43,12 +44,13 @@ export function SiteHeader() {
           <ul className="flex items-center gap-1">
             {navLinks.map((link) => (
               <li key={link.href}>
-                <a
-                  href={link.href}
+                <Link
+                  to={link.href}
+                  reloadDocument={link.href.includes('#')}
                   className="rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
                   {link.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
@@ -87,14 +89,15 @@ export function SiteHeader() {
         <nav id="mobile-nav" aria-label="Mobile" className="border-t border-border md:hidden">
           <Container className="flex flex-col py-3">
             {navLinks.map((link) => (
-              <a
+              <Link
                 key={link.href}
-                href={link.href}
+                to={link.href}
+                reloadDocument={link.href.includes('#')}
                 onClick={() => setMenuOpen(false)}
                 className="rounded-md px-2 py-2.5 text-sm text-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
             {signedIn ? null : (
               <Link

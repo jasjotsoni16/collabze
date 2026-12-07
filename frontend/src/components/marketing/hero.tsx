@@ -58,13 +58,13 @@ export function Hero() {
           </p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
             <Button asChild size="lg">
-              <Link to="/signup">
+              <Link to="/app/ideas/new">
                 Post an idea
                 <ArrowRight data-icon="inline-end" />
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <Link to="/signup">Find a team</Link>
+              <Link to="/explore">Find a team</Link>
             </Button>
           </div>
           <p className="mt-6 font-mono text-xs text-muted-foreground">

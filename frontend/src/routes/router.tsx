@@ -9,7 +9,8 @@ import { RouteError } from './route-error'
 
 /*
  * Route map.
- *   Public (marketing layout): "/"; /explore arrives with ideas.
+ *   Public (marketing layout): "/".
+ *   Public, adaptive (app shell for members, marketing shell for visitors): /explore, /ideas/:id.
  *   Auth pages (split layout): sign-in and sign-up for guests only; email links work in any state.
  *   Onboarding: signed in, not yet onboarded.
  *   App (/app/*): signed in and onboarded.
@@ -23,6 +24,9 @@ const page = (load: () => Promise<{ default: ComponentType }>) => async () => ({
 })
 
 const appLayout = async () => ({ Component: (await import('@/components/layout/app-layout')).AppLayout })
+const adaptiveLayout = async () => ({
+  Component: (await import('@/components/layout/adaptive-layout')).AdaptiveLayout,
+})
 
 const devRoutes: RouteObject[] = import.meta.env.DEV
   ? [{ path: '/design', lazy: page(() => import('@/pages/design-page')) }]
@@ -57,11 +61,21 @@ export const routes: RouteObject[] = [
             lazy: appLayout,
             children: [
               { index: true, lazy: page(() => import('@/pages/app/dashboard-page')) },
+              { path: 'ideas', lazy: page(() => import('@/pages/app/ideas/my-ideas-page')) },
+              { path: 'ideas/new', lazy: page(() => import('@/pages/app/ideas/new-idea-page')) },
+              { path: 'ideas/:id/edit', lazy: page(() => import('@/pages/app/ideas/edit-idea-page')) },
               { path: 'profile/:username', lazy: page(() => import('@/pages/app/profile-page')) },
               { path: 'settings', lazy: page(() => import('@/pages/app/settings-page')) },
               { path: '*', element: <NotFoundPage /> },
             ],
           },
+        ],
+      },
+      {
+        lazy: adaptiveLayout,
+        children: [
+          { path: '/explore', lazy: page(() => import('@/pages/explore-page')) },
+          { path: '/ideas/:id', lazy: page(() => import('@/pages/idea-page')) },
         ],
       },
       {

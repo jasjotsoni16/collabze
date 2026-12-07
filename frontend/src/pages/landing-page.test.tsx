@@ -15,8 +15,8 @@ describe('landing page', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'Find the teammates your side project is missing' }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /post an idea/i })).toHaveAttribute('href', '/signup')
-    expect(screen.getByRole('link', { name: /find a team/i })).toHaveAttribute('href', '/signup')
+    expect(screen.getByRole('link', { name: /post an idea/i })).toHaveAttribute('href', '/app/ideas/new')
+    expect(screen.getByRole('link', { name: /find a team/i })).toHaveAttribute('href', '/explore')
   })
 
   it('renders every section of the brief in order', () => {
