@@ -16,6 +16,9 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
+import { ApplicationCard } from '@/features/applications/components/application-inbox'
+import { ApplicationStatusBadge } from '@/features/applications/components/application-status-badge'
+import type { ApplicationStatus, ReceivedApplication } from '@/features/applications/types'
 import { IdeaCard } from '@/features/ideas/components/idea-card'
 import { IdeaStatusBadge } from '@/features/ideas/components/idea-status-badge'
 import type { IdeaStatus } from '@/features/ideas/types'
@@ -67,6 +70,34 @@ function SkillPickerDemo() {
 }
 
 const STATUSES: IdeaStatus[] = ['OPEN', 'TEAM_FORMING', 'IN_PROGRESS', 'SHIPPED', 'ABANDONED']
+
+const APPLICATION_STATUSES: ApplicationStatus[] = ['PENDING', 'ACCEPTED', 'REJECTED', 'WITHDRAWN']
+
+/** What an owner sees in the Applications panel; the buttons call the API, so they fail here. */
+const sampleApplication: ReceivedApplication = {
+  id: 'design-application',
+  roleId: 'design-role',
+  roleTitle: 'Backend developer',
+  message:
+    'I have built two Spring Boot services with Postgres and would love to own the sync API. Weekday evenings in CET work best for me.',
+  status: 'PENDING',
+  createdAt: new Date(PREVIEW_NOW.getTime() - 3 * 3_600_000).toISOString(),
+  decidedAt: null,
+  applicant: {
+    id: 'design-user',
+    username: 'arjun',
+    displayName: 'Arjun Rao',
+    avatarUrl: null,
+    timezone: 'Europe/Berlin',
+    hoursPerWeek: 8,
+    skills: [
+      { id: 'spring', name: 'Spring Boot', level: 'ADVANCED' },
+      { id: 'pg', name: 'PostgreSQL', level: 'INTERMEDIATE' },
+      { id: 'react', name: 'React', level: 'BEGINNER' },
+    ],
+    matchingSkillIds: ['spring', 'pg'],
+  },
+}
 
 function SkillMultiSelectDemo({ skills }: { skills: Skill[] }) {
   const [value, setValue] = useState<string[]>(skills.slice(0, 2).map((skill) => skill.id))
@@ -268,6 +299,22 @@ export default function DesignPage() {
             </div>
           </div>
           <IdeaCard idea={{ ...heroIdea, status: 'TEAM_FORMING' }} href="/design" now={PREVIEW_NOW} />
+        </div>
+      </Section>
+
+      <Section title="Applications">
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div>
+            <p className="mb-2 font-mono text-xs text-muted-foreground">Status badges</p>
+            <div className="flex flex-wrap gap-2">
+              {APPLICATION_STATUSES.map((status) => (
+                <ApplicationStatusBadge key={status} status={status} />
+              ))}
+            </div>
+          </div>
+          <ul>
+            <ApplicationCard application={sampleApplication} ideaId="design-idea" now={PREVIEW_NOW} />
+          </ul>
         </div>
       </Section>
 

@@ -81,7 +81,7 @@ export interface IdeaDetail extends IdeaSummary {
   updatedAt: string
   /** Null unless `viewer.canSeeDetails`. */
   details: string | null
-  viewer: { isOwner: boolean; canSeeDetails: boolean }
+  viewer: { isOwner: boolean; isMember: boolean; canSeeDetails: boolean }
   /** Send back when editing; a stale version gets 409 `stale_version`. */
   version: number
 }

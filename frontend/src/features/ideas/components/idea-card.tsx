@@ -35,9 +35,11 @@ export function SlotMeter({ filled, slots, className }: { filled: number; slots:
 type RoleRowData = Pick<IdeaRole, 'id' | 'title' | 'slots' | 'filled' | 'skills'> & { description?: string | null }
 
 /** A role with its skills and open places; with `showDescription`, its one-line description too. */
-export function RoleRow({ role, showDescription = false, className }: {
+export function RoleRow({ role, showDescription = false, action, className }: {
   role: RoleRowData
   showDescription?: boolean
+  /** E.g. an Apply button, under the slot meter. */
+  action?: ReactNode
   className?: string
 }) {
   return (
@@ -55,7 +57,14 @@ export function RoleRow({ role, showDescription = false, className }: {
           ))}
         </ul>
       </div>
-      <SlotMeter filled={role.filled} slots={role.slots} className="pt-0.5" />
+      {action ? (
+        <div className="flex shrink-0 flex-col items-end gap-2.5">
+          <SlotMeter filled={role.filled} slots={role.slots} className="pt-0.5" />
+          {action}
+        </div>
+      ) : (
+        <SlotMeter filled={role.filled} slots={role.slots} className="pt-0.5" />
+      )}
     </li>
   )
 }

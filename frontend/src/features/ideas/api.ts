@@ -40,16 +40,21 @@ export const ideasApi = {
   close: (id: string) =>
     api.post<IdeaDetail>(`/ideas/${encodeURIComponent(id)}/close`).then((response) => response.data),
 
+  /** Owner: IN_PROGRESS stops recruiting, TEAM_FORMING recruits again, SHIPPED marks it finished. */
+  changeStatus: (id: string, status: 'IN_PROGRESS' | 'TEAM_FORMING' | 'SHIPPED') =>
+    api.post<IdeaDetail>(`/ideas/${encodeURIComponent(id)}/status`, { status }).then((response) => response.data),
+
   reopen: (id: string) =>
     api.post<IdeaDetail>(`/ideas/${encodeURIComponent(id)}/reopen`).then((response) => response.data),
 }
 
 /** Explore results. The previous page stays on screen while the next one loads, so the grid does not jump. */
-export function useIdeaSearch(filters: IdeaFilters) {
+export function useIdeaSearch(filters: IdeaFilters, { enabled = true }: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: ideaKeys.search(filters),
     queryFn: () => ideasApi.search(filters),
     placeholderData: keepPreviousData,
+    enabled,
   })
 }
 

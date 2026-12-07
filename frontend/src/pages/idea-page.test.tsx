@@ -46,7 +46,7 @@ describe('IdeaPage', () => {
 
   it('lets the owner read the details, edit and close the idea', async () => {
     session.signIn(sessionFor(riya))
-    const owned = ideaDetail({ details: 'Repo: private for now.', viewer: { isOwner: true, canSeeDetails: true } })
+    const owned = ideaDetail({ details: 'Repo: private for now.', viewer: { isOwner: true, isMember: true, canSeeDetails: true } })
     const api = mockApi({
       'GET /ideas/idea-1': () => ({ status: 200, data: owned }),
       'POST /ideas/idea-1/close': () => ({ status: 200, data: { ...owned, status: 'ABANDONED' } }),

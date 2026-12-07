@@ -1,6 +1,18 @@
 import { useState } from 'react'
 import { NavLink, Outlet, ScrollRestoration, useNavigate } from 'react-router'
-import { Compass, Lightbulb, LayoutDashboard, LogOut, Menu, Plus, Settings, UserRound, type LucideIcon } from 'lucide-react'
+import {
+  Compass,
+  LayoutDashboard,
+  Lightbulb,
+  LogOut,
+  Menu,
+  Plus,
+  Send,
+  Settings,
+  UserRound,
+  UsersRound,
+  type LucideIcon,
+} from 'lucide-react'
 import { Logo } from '@/components/common/logo'
 import { UserAvatar } from '@/components/common/user-avatar'
 import { Button } from '@/components/ui/button'
@@ -25,7 +37,7 @@ interface NavItem {
 
 /*
  * Sidebar sections from the brief (Discover, My work, Personal). Only destinations that exist are listed;
- * applications, teams and notifications join as their phases land.
+ * notifications join with their phase.
  */
 function navSections(username: string): { title: string; items: NavItem[] }[] {
   return [
@@ -41,6 +53,8 @@ function navSections(username: string): { title: string; items: NavItem[] }[] {
       items: [
         { to: '/app', label: 'Dashboard', icon: LayoutDashboard, end: true },
         { to: '/app/ideas', label: 'My ideas', icon: Lightbulb, end: true },
+        { to: '/app/applications', label: 'My applications', icon: Send },
+        { to: '/app/teams', label: 'My teams', icon: UsersRound },
       ],
     },
     {

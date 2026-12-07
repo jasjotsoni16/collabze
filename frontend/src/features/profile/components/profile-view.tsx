@@ -8,6 +8,7 @@ import { SkillTag } from '@/features/skills/components/skill-tag'
 import { LEVEL_HINTS, LEVEL_LABELS, type SkillLevel } from '@/features/skills/types'
 import { displayUrl } from '@/lib/profile-links'
 import { utcOffsetLabel } from '@/lib/timezones'
+import { ProjectsSection } from '@/features/teams/components/projects-section'
 import type { Profile } from '../types'
 
 const joined = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' })
@@ -91,46 +92,49 @@ export function ProfileView({ profile, isOwn }: { profile: Profile; isOwn: boole
       </header>
 
       <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_17rem]">
-        <section aria-labelledby="skills-title" className="min-w-0">
-          <h2 id="skills-title" className="text-base font-semibold tracking-tight">
-            Skills
-          </h2>
-          {levels.length === 0 ? (
-            <EmptyState
-              className="mt-4 py-10"
-              icon={Sparkles}
-              title={isOwn ? 'Add your skills' : 'No skills listed yet'}
-              description={
-                isOwn
-                  ? 'Idea owners search by skill. List what you know and how well, so the right teams find you.'
-                  : `${profile.displayName} has not listed any skills yet.`
-              }
-              action={
-                isOwn ? (
-                  <Button asChild size="sm">
-                    <Link to="/app/settings#skills">Add skills</Link>
-                  </Button>
-                ) : undefined
-              }
-            />
-          ) : (
-            <dl className="mt-4 divide-y divide-border rounded-xl border border-border bg-card shadow-xs">
-              {levels.map((group) => (
-                <div key={group.level} className="grid gap-2 px-4 py-4 sm:grid-cols-[8.5rem_1fr] sm:gap-4">
-                  <dt>
-                    <span className="text-sm font-medium">{LEVEL_LABELS[group.level]}</span>
-                    <span className="mt-0.5 block text-xs text-muted-foreground">{LEVEL_HINTS[group.level]}</span>
-                  </dt>
-                  <dd className="flex flex-wrap content-start gap-1.5">
-                    {group.skills.map((skill) => (
-                      <SkillTag key={skill.id} name={skill.name} level={skill.level} />
-                    ))}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          )}
-        </section>
+        <div className="min-w-0 space-y-10">
+          <section aria-labelledby="skills-title">
+            <h2 id="skills-title" className="text-base font-semibold tracking-tight">
+              Skills
+            </h2>
+            {levels.length === 0 ? (
+              <EmptyState
+                className="mt-4 py-10"
+                icon={Sparkles}
+                title={isOwn ? 'Add your skills' : 'No skills listed yet'}
+                description={
+                  isOwn
+                    ? 'Idea owners search by skill. List what you know and how well, so the right teams find you.'
+                    : `${profile.displayName} has not listed any skills yet.`
+                }
+                action={
+                  isOwn ? (
+                    <Button asChild size="sm">
+                      <Link to="/app/settings#skills">Add skills</Link>
+                    </Button>
+                  ) : undefined
+                }
+              />
+            ) : (
+              <dl className="mt-4 divide-y divide-border rounded-xl border border-border bg-card shadow-xs">
+                {levels.map((group) => (
+                  <div key={group.level} className="grid gap-2 px-4 py-4 sm:grid-cols-[8.5rem_1fr] sm:gap-4">
+                    <dt>
+                      <span className="text-sm font-medium">{LEVEL_LABELS[group.level]}</span>
+                      <span className="mt-0.5 block text-xs text-muted-foreground">{LEVEL_HINTS[group.level]}</span>
+                    </dt>
+                    <dd className="flex flex-wrap content-start gap-1.5">
+                      {group.skills.map((skill) => (
+                        <SkillTag key={skill.id} name={skill.name} level={skill.level} />
+                      ))}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </section>
+          <ProjectsSection username={profile.username} isOwn={isOwn} />
+        </div>
 
         <aside className="space-y-4">
           <SideCard title="Availability">

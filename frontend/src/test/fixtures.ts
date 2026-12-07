@@ -1,6 +1,8 @@
+import type { ReceivedApplication, SentApplication } from '@/features/applications/types'
 import type { UserAccount } from '@/features/auth/types'
 import type { IdeaDetail, IdeaSummary } from '@/features/ideas/types'
 import type { Skill } from '@/features/skills/types'
+import type { TeamDetail } from '@/features/teams/types'
 
 /** Shared test data shaped exactly like API responses. */
 
@@ -63,7 +65,7 @@ export function ideaDetail(overrides: Partial<IdeaDetail> = {}): IdeaDetail {
     ...ideaSummary(),
     updatedAt: '2026-12-05T10:00:00Z',
     details: null,
-    viewer: { isOwner: false, canSeeDetails: false },
+    viewer: { isOwner: false, isMember: false, canSeeDetails: false },
     version: 0,
     ...overrides,
   }
@@ -74,3 +76,89 @@ export const sessionFor = (user: UserAccount) => ({
   expiresAt: new Date(Date.now() + 900_000).toISOString(),
   user,
 })
+
+export const arjun: UserAccount = {
+  ...riya,
+  id: 'user-arjun',
+  email: 'arjun@example.com',
+  username: 'arjun',
+  displayName: 'Arjun Rao',
+}
+
+export function sentApplication(overrides: Partial<SentApplication> = {}): SentApplication {
+  return {
+    id: 'app-1',
+    ideaId: 'idea-1',
+    ideaTitle: 'Lecture Lens',
+    ideaStatus: 'OPEN',
+    roleId: 'role-1',
+    roleTitle: 'Backend developer',
+    message: 'I have built two Spring Boot APIs and have 6 hours a week.',
+    status: 'PENDING',
+    createdAt: '2026-12-06T10:00:00Z',
+    decidedAt: null,
+    teamId: null,
+    ...overrides,
+  }
+}
+
+export function receivedApplication(overrides: Partial<ReceivedApplication> = {}): ReceivedApplication {
+  return {
+    id: 'app-1',
+    roleId: 'role-1',
+    roleTitle: 'Backend developer',
+    applicant: {
+      id: arjun.id,
+      username: arjun.username,
+      displayName: arjun.displayName,
+      avatarUrl: null,
+      timezone: 'Europe/Berlin',
+      hoursPerWeek: 8,
+      skills: [
+        { id: 'sk-spring', name: 'Spring Boot', level: 'ADVANCED' },
+        { id: 'sk-figma', name: 'Figma', level: 'BEGINNER' },
+      ],
+      matchingSkillIds: ['sk-spring'],
+    },
+    message: 'I have built two Spring Boot APIs and have 6 hours a week.',
+    status: 'PENDING',
+    createdAt: '2026-12-06T10:00:00Z',
+    decidedAt: null,
+    ...overrides,
+  }
+}
+
+export function teamDetail(overrides: Partial<TeamDetail> = {}): TeamDetail {
+  return {
+    id: 'team-1',
+    name: 'Lecture Lens',
+    ideaId: 'idea-1',
+    ideaStatus: 'TEAM_FORMING',
+    members: [
+      {
+        userId: riya.id,
+        username: riya.username,
+        displayName: riya.displayName,
+        avatarUrl: null,
+        roleTitle: 'Frontend developer',
+        teamRole: 'OWNER',
+        joinedAt: '2026-12-01T10:00:00Z',
+        lastActiveAt: '2026-12-07T09:00:00Z',
+        inactive: false,
+      },
+      {
+        userId: arjun.id,
+        username: arjun.username,
+        displayName: arjun.displayName,
+        avatarUrl: null,
+        roleTitle: 'Backend developer',
+        teamRole: 'MEMBER',
+        joinedAt: '2026-12-02T10:00:00Z',
+        lastActiveAt: '2026-11-25T10:00:00Z',
+        inactive: true,
+      },
+    ],
+    viewer: { isOwner: true },
+    ...overrides,
+  }
+}

@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react'
-import { Link, useParams } from 'react-router'
+import { useState, type ReactNode } from 'react'
+import { Link, useLocation, useParams } from 'react-router'
 import { ArrowLeft, CalendarDays, Clock, FileSearch, Globe, Lock } from 'lucide-react'
 import { toApiError } from '@/api/problem'
 import { EmptyState, ErrorState } from '@/components/common/states'
@@ -7,12 +7,21 @@ import { UserAvatar } from '@/components/common/user-avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useMyApplications } from '@/features/applications/api'
+import { ApplicationInbox } from '@/features/applications/components/application-inbox'
+import { ApplyDialog } from '@/features/applications/components/apply-dialog'
+import {
+  PendingApplicationPanel,
+  TeamMemberPanel,
+} from '@/features/applications/components/my-application-panel'
+import { useSession } from '@/features/auth/use-session'
 import { useIdea } from '@/features/ideas/api'
 import { RoleRow } from '@/features/ideas/components/idea-card'
 import { IdeaOwnerActions } from '@/features/ideas/components/idea-owner-actions'
 import { IdeaStatusBadge } from '@/features/ideas/components/idea-status-badge'
 import { timezoneWindowLabel, weeksLabel } from '@/features/ideas/format'
 import { ideaStageLabel, isRecruiting, type IdeaDetail } from '@/features/ideas/types'
+import { useMyTeams } from '@/features/teams/api'
 import { formatRelative } from '@/lib/format'
 import { useDocumentTitle } from '@/lib/use-document-title'
 
@@ -69,8 +78,15 @@ function DetailsPanel({ idea }: { idea: IdeaDetail }) {
 /** Public page of one idea. Owners manage it from here; members also see the details. */
 export default function IdeaPage({ now }: { now?: Date }) {
   const { id = '' } = useParams()
+  const location = useLocation()
   const idea = useIdea(id)
   useDocumentTitle(idea.data?.title)
+  const signedIn = useSession().status === 'authenticated'
+  const viewer = idea.data?.viewer
+  // Only signed-in non-owners can have applications here; members and owners need their team.
+  const myApplications = useMyApplications(signedIn && !!viewer && !viewer.isOwner && !viewer.isMember)
+  const myTeams = useMyTeams(signedIn && !!viewer?.isMember)
+  const [applyingFor, setApplyingFor] = useState<string | null>(null)
 
   const back = (
     <Link
@@ -109,6 +125,21 @@ export default function IdeaPage({ now }: { now?: Date }) {
 
   const data = idea.data
   const { commitment, owner } = data
+  const pending = myApplications.data?.find(
+    (application) => application.ideaId === data.id && application.status === 'PENDING',
+  )
+  const team = myTeams.data?.find((entry) => entry.ideaId === data.id)
+  const canApply = isRecruiting(data.status) && !data.viewer.isMember && !pending
+  const applyAction = (roleId: string) =>
+    signedIn ? (
+      <Button size="xs" onClick={() => setApplyingFor(roleId)}>
+        Apply
+      </Button>
+    ) : (
+      <Button asChild size="xs">
+        <Link to={`/login?next=${encodeURIComponent(location.pathname)}`}>Apply</Link>
+      </Button>
+    )
   return (
     <article className="@container">
       {back}
@@ -132,9 +163,22 @@ export default function IdeaPage({ now }: { now?: Date }) {
             <IdeaOwnerActions idea={data} />
           </div>
         ) : null}
-        {!isRecruiting(data.status) && !data.viewer.isOwner ? (
-          <p className="mt-6 text-sm text-muted-foreground">This idea is not looking for people right now.</p>
-        ) : null}
+        <div className="mt-6 max-w-3xl space-y-3 empty:hidden">
+          {team ? (
+            <TeamMemberPanel
+              teamId={team.id}
+              text={
+                data.viewer.isOwner
+                  ? `Your team has ${team.memberCount} ${team.memberCount === 1 ? 'person' : 'people'}.`
+                  : `You are on this team as ${team.roleTitle}.`
+              }
+            />
+          ) : null}
+          {pending ? <PendingApplicationPanel application={pending} now={now} /> : null}
+          {!isRecruiting(data.status) && !data.viewer.isMember ? (
+            <p className="text-sm text-muted-foreground">This idea is not looking for people right now.</p>
+          ) : null}
+        </div>
       </header>
 
       <div className="mt-10 grid gap-10 @3xl:grid-cols-[1fr_18rem]">
@@ -142,13 +186,24 @@ export default function IdeaPage({ now }: { now?: Date }) {
           <Panel title="Roles needed">
             <ul className="divide-y divide-border rounded-xl border border-border bg-card shadow-xs">
               {data.roles.map((role) => (
-                <RoleRow key={role.id} role={role} showDescription className="px-5 py-4" />
+                <RoleRow
+                  key={role.id}
+                  role={role}
+                  showDescription
+                  className="px-5 py-4"
+                  action={canApply && role.filled < role.slots ? applyAction(role.id) : undefined}
+                />
               ))}
             </ul>
           </Panel>
           <Panel title="Details">
             <DetailsPanel idea={data} />
           </Panel>
+          {data.viewer.isOwner ? (
+            <Panel title="Applications">
+              <ApplicationInbox ideaId={data.id} now={now} />
+            </Panel>
+          ) : null}
         </div>
 
         <aside className="space-y-8">
@@ -205,6 +260,9 @@ export default function IdeaPage({ now }: { now?: Date }) {
           ) : null}
         </aside>
       </div>
+      {signedIn && canApply ? (
+        <ApplyDialog idea={data} roleId={applyingFor} onClose={() => setApplyingFor(null)} />
+      ) : null}
     </article>
   )
 }
