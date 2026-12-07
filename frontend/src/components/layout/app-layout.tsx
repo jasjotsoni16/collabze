@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { NavLink, Outlet, ScrollRestoration, useNavigate } from 'react-router'
+import { Link, NavLink, Outlet, ScrollRestoration, useNavigate } from 'react-router'
 import {
+  Bell,
   Compass,
   LayoutDashboard,
   Lightbulb,
@@ -26,6 +27,9 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { session } from '@/features/auth/session'
 import { useCurrentUser } from '@/features/auth/use-session'
+import { useUnreadCount } from '@/features/notifications/api'
+import { UnreadBadge } from '@/features/notifications/components/unread-badge'
+import { unreadLabel } from '@/features/notifications/describe'
 import { cn } from '@/lib/utils'
 
 interface NavItem {
@@ -33,13 +37,12 @@ interface NavItem {
   label: string
   icon: LucideIcon
   end?: boolean
+  /** Unread count shown after the label. */
+  badge?: number
 }
 
-/*
- * Sidebar sections from the brief (Discover, My work, Personal). Only destinations that exist are listed;
- * notifications join with their phase.
- */
-function navSections(username: string): { title: string; items: NavItem[] }[] {
+/* Sidebar sections from the brief (Discover, My work, Personal). Only destinations that exist are listed. */
+function navSections(username: string, unread: number | undefined): { title: string; items: NavItem[] }[] {
   return [
     {
       title: 'Discover',
@@ -60,6 +63,7 @@ function navSections(username: string): { title: string; items: NavItem[] }[] {
     {
       title: 'Personal',
       items: [
+        { to: '/app/notifications', label: 'Notifications', icon: Bell, badge: unread },
         { to: `/app/profile/${username}`, label: 'Profile', icon: UserRound },
         { to: '/app/settings', label: 'Settings', icon: Settings },
       ],
@@ -78,20 +82,22 @@ function useSignOut() {
 
 function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const user = useCurrentUser()
+  const unread = useUnreadCount()
   return (
     <nav aria-label="App" className="space-y-6">
-      {navSections(user.username).map((section) => (
+      {navSections(user.username, unread.data).map((section) => (
         <div key={section.title}>
           <p className="px-2.5 pb-1.5 font-mono text-[0.6875rem] tracking-wider text-muted-foreground uppercase">
             {section.title}
           </p>
           <ul className="space-y-0.5">
-            {section.items.map(({ to, label, icon: Icon, end }) => (
+            {section.items.map(({ to, label, icon: Icon, end, badge }) => (
               <li key={to}>
                 <NavLink
                   to={to}
                   end={end}
                   onClick={onNavigate}
+                  aria-label={badge ? `${label}, ${badge} unread` : undefined}
                   className={({ isActive }) =>
                     cn(
                       'flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
@@ -103,6 +109,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                 >
                   <Icon className="size-4" strokeWidth={1.75} aria-hidden="true" />
                   {label}
+                  <UnreadBadge count={badge} className="ml-auto" />
                 </NavLink>
               </li>
             ))}
@@ -152,6 +159,19 @@ function UserMenu({ align = 'start' }: { align?: 'start' | 'end' }) {
   )
 }
 
+/** The bell in the small-screen top bar, so new notifications show without opening the menu. */
+function MobileBell() {
+  const unread = useUnreadCount()
+  return (
+    <Button asChild variant="ghost" size="icon" className="relative">
+      <Link to="/app/notifications" aria-label={unreadLabel(unread.data)}>
+        <Bell strokeWidth={1.75} />
+        <UnreadBadge count={unread.data} className="absolute -top-0.5 -right-0.5 h-4 min-w-4 px-1 text-[0.625rem]" />
+      </Link>
+    </Button>
+  )
+}
+
 /** Signed-in area: sidebar on large screens, a top bar with a menu on small ones. */
 export function AppLayout() {
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -178,16 +198,19 @@ export function AppLayout() {
       <header className="sticky top-0 z-30 border-b border-border bg-background lg:hidden">
         <div className="flex h-14 items-center justify-between px-4">
           <Logo />
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-expanded={mobileOpen}
-            aria-controls="app-mobile-nav"
-            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-            onClick={() => setMobileOpen((open) => !open)}
-          >
-            <Menu />
-          </Button>
+          <div className="flex items-center gap-1">
+            <MobileBell />
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-expanded={mobileOpen}
+              aria-controls="app-mobile-nav"
+              aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+              onClick={() => setMobileOpen((open) => !open)}
+            >
+              <Menu />
+            </Button>
+          </div>
         </div>
         {mobileOpen ? (
           <div id="app-mobile-nav" className="space-y-4 border-t border-border px-3 py-4">

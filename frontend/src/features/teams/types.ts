@@ -46,3 +46,29 @@ export interface ProjectCredit {
   teamRole: TeamRole
   joinedAt: string
 }
+
+export type ActivityType = 'MEMBER_JOINED' | 'MEMBER_LEFT' | 'MEMBER_REMOVED' | 'OWNERSHIP_TRANSFERRED' | 'STATUS_CHANGED'
+
+export interface ActivityPerson {
+  id: string
+  username: string
+  displayName: string
+  avatarUrl: string | null
+}
+
+/** One entry of the team's shared log (GET /teams/{id}/activity), members only. */
+export interface ActivityEvent {
+  id: string
+  type: ActivityType
+  /** Who did it; null if their account is gone. */
+  actor: ActivityPerson | null
+  /** Who it was done to (removed member, new owner). */
+  subject: ActivityPerson | null
+  payload: { roleTitle?: string; from?: IdeaStatus; to?: IdeaStatus }
+  createdAt: string
+}
+
+export interface ActivityPage {
+  items: ActivityEvent[]
+  hasMore: boolean
+}

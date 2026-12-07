@@ -66,7 +66,15 @@ export const routes: RouteObject[] = [
               { path: 'ideas/:id/edit', lazy: page(() => import('@/pages/app/ideas/edit-idea-page')) },
               { path: 'applications', lazy: page(() => import('@/pages/app/applications/my-applications-page')) },
               { path: 'teams', lazy: page(() => import('@/pages/app/teams/my-teams-page')) },
-              { path: 'teams/:id', lazy: page(() => import('@/pages/app/teams/team-page')) },
+              {
+                path: 'teams/:id',
+                lazy: page(() => import('@/pages/app/teams/team-page')),
+                children: [
+                  { index: true, lazy: page(() => import('@/pages/app/teams/team-members-page')) },
+                  { path: 'activity', lazy: page(() => import('@/pages/app/teams/team-activity-page')) },
+                ],
+              },
+              { path: 'notifications', lazy: page(() => import('@/pages/app/notifications/notifications-page')) },
               { path: 'profile/:username', lazy: page(() => import('@/pages/app/profile-page')) },
               { path: 'settings', lazy: page(() => import('@/pages/app/settings-page')) },
               { path: '*', element: <NotFoundPage /> },

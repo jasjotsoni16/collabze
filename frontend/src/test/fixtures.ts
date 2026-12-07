@@ -3,6 +3,7 @@ import type { UserAccount } from '@/features/auth/types'
 import type { IdeaDetail, IdeaSummary } from '@/features/ideas/types'
 import type { Skill } from '@/features/skills/types'
 import type { TeamDetail } from '@/features/teams/types'
+import type { AppNotification } from '@/features/notifications/types'
 
 /** Shared test data shaped exactly like API responses. */
 
@@ -159,6 +160,18 @@ export function teamDetail(overrides: Partial<TeamDetail> = {}): TeamDetail {
       },
     ],
     viewer: { isOwner: true },
+    ...overrides,
+  }
+}
+
+export function notification(overrides: Partial<AppNotification> = {}): AppNotification {
+  return {
+    id: 'n-1',
+    type: 'APPLICATION_RECEIVED',
+    actor: { id: arjun.id, username: arjun.username, displayName: arjun.displayName, avatarUrl: null },
+    payload: { ideaId: 'idea-1', ideaTitle: 'Lecture Lens', roleTitle: 'Backend developer', applicationId: 'app-1' },
+    read: false,
+    createdAt: '2026-12-07T09:30:00Z',
     ...overrides,
   }
 }

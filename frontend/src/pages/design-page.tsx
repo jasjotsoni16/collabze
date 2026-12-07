@@ -20,6 +20,9 @@ import { ApplicationCard } from '@/features/applications/components/application-
 import { ApplicationStatusBadge } from '@/features/applications/components/application-status-badge'
 import type { ApplicationStatus, ReceivedApplication } from '@/features/applications/types'
 import { IdeaCard } from '@/features/ideas/components/idea-card'
+import { NotificationItem } from '@/features/notifications/components/notification-item'
+import { UnreadBadge } from '@/features/notifications/components/unread-badge'
+import type { AppNotification } from '@/features/notifications/types'
 import { IdeaStatusBadge } from '@/features/ideas/components/idea-status-badge'
 import type { IdeaStatus } from '@/features/ideas/types'
 import { SkillMultiSelect } from '@/features/skills/components/skill-multi-select'
@@ -98,6 +101,25 @@ const sampleApplication: ReceivedApplication = {
     matchingSkillIds: ['spring', 'pg'],
   },
 }
+
+const sampleNotifications: AppNotification[] = [
+  {
+    id: 'design-n1',
+    type: 'APPLICATION_RECEIVED',
+    actor: { id: 'design-user', username: 'arjun', displayName: 'Arjun Rao', avatarUrl: null },
+    payload: { ideaId: 'design-idea', ideaTitle: 'Lecture Lens', roleTitle: 'Backend developer' },
+    read: false,
+    createdAt: new Date(PREVIEW_NOW.getTime() - 20 * 60_000).toISOString(),
+  },
+  {
+    id: 'design-n2',
+    type: 'IDEA_SHIPPED',
+    actor: { id: 'design-owner', username: 'riya', displayName: 'Riya Sharma', avatarUrl: null },
+    payload: { ideaId: 'design-idea', ideaTitle: 'Habit garden', teamId: 'design-team' },
+    read: true,
+    createdAt: new Date(PREVIEW_NOW.getTime() - 26 * 3_600_000).toISOString(),
+  },
+]
 
 function SkillMultiSelectDemo({ skills }: { skills: Skill[] }) {
   const [value, setValue] = useState<string[]>(skills.slice(0, 2).map((skill) => skill.id))
@@ -314,6 +336,24 @@ export default function DesignPage() {
           </div>
           <ul>
             <ApplicationCard application={sampleApplication} ideaId="design-idea" now={PREVIEW_NOW} />
+          </ul>
+        </div>
+      </Section>
+
+      <Section title="Notifications">
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div>
+            <p className="mb-2 font-mono text-xs text-muted-foreground">Unread badge (1, 12, 120)</p>
+            <div className="flex items-center gap-3">
+              <UnreadBadge count={1} />
+              <UnreadBadge count={12} />
+              <UnreadBadge count={120} />
+            </div>
+          </div>
+          <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card shadow-xs">
+            {sampleNotifications.map((item) => (
+              <NotificationItem key={item.id} notification={item} now={PREVIEW_NOW} />
+            ))}
           </ul>
         </div>
       </Section>

@@ -13,6 +13,8 @@ import { useIdeaSearch } from '@/features/ideas/api'
 import { IdeaCard } from '@/features/ideas/components/idea-card'
 import { IdeaStatusBadge } from '@/features/ideas/components/idea-status-badge'
 import { EMPTY_FILTERS } from '@/features/ideas/filters'
+import { useMarkRead, useNotifications } from '@/features/notifications/api'
+import { NotificationItem } from '@/features/notifications/components/notification-item'
 import { useMyProfile } from '@/features/profile/api'
 import { ProfileChecklistCard } from '@/features/profile/components/profile-checklist-card'
 import { useMyTeams } from '@/features/teams/api'
@@ -173,6 +175,39 @@ function ApplicationsCard({ now }: { now?: Date }) {
   )
 }
 
+function NotificationsCard({ now }: { now?: Date }) {
+  const notifications = useNotifications()
+  const markRead = useMarkRead()
+  const recent = notifications.data?.pages[0]?.items.slice(0, LIST_LIMIT) ?? []
+  return (
+    <DashboardCard
+      id="notifications-title"
+      title="Recent notifications"
+      action={<SeeAll to="/app/notifications" label="See all notifications" />}
+    >
+      {notifications.isPending ? (
+        <CardSkeleton />
+      ) : notifications.isError ? (
+        <Quiet>{toApiError(notifications.error).message}</Quiet>
+      ) : recent.length === 0 ? (
+        <Quiet>Nothing yet. Applications, answers and team changes show up here.</Quiet>
+      ) : (
+        <ul className="divide-y divide-border">
+          {recent.map((notification) => (
+            <NotificationItem
+              key={notification.id}
+              notification={notification}
+              now={now}
+              compact
+              onOpen={(opened) => (opened.read ? undefined : markRead.mutate(opened.id))}
+            />
+          ))}
+        </ul>
+      )}
+    </DashboardCard>
+  )
+}
+
 /** Recruiting ideas that need the skills on my profile; my own ideas are left out. */
 function Recommended({ now }: { now?: Date }) {
   const user = useCurrentUser()
@@ -278,7 +313,7 @@ function AvailabilityCard() {
   )
 }
 
-/** Home: answers owed, my teams, my applications, ideas for me, then my profile. */
+/** Home: answers owed, my teams, my applications, recent notifications, ideas for me, then my profile. */
 export default function DashboardPage({ now }: { now?: Date }) {
   useDocumentTitle('Dashboard')
   const user = useCurrentUser()
@@ -300,6 +335,8 @@ export default function DashboardPage({ now }: { now?: Date }) {
         <TeamsCard />
         <ApplicationsCard now={now} />
       </div>
+
+      <NotificationsCard now={now} />
 
       <Recommended now={now} />
 
