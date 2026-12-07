@@ -78,7 +78,8 @@ class DemoTests {
         assertThat(jdbc.sql("select count(*) from email_tokens").query(Long.class).single()).isEqualTo(resetTokens);
 
         // Notifications and activity from the seeding are real; let them finish before the tables are emptied.
-        await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertThat(
+        // Seeding raises ~40 listener runs; from CI (~200 ms per round trip to Neon) they take a while.
+        await().atMost(Duration.ofMinutes(3)).pollInterval(Duration.ofSeconds(1)).untilAsserted(() -> assertThat(
                 jdbc.sql("select count(*) from event_publication where completion_date is null")
                         .query(Long.class).single()).isZero());
         assertThat(jdbc.sql("select count(*) from notifications n join users u on u.id = n.recipient_id "
