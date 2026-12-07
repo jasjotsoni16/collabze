@@ -1,6 +1,10 @@
 package com.collabze.activity;
 
 import com.collabze.idea.IdeaStatusChanged;
+import com.collabze.task.TaskAssigned;
+import com.collabze.task.TaskCreated;
+import com.collabze.task.TaskDeleted;
+import com.collabze.task.TaskStatusChanged;
 import com.collabze.team.MemberDeparted;
 import com.collabze.team.MemberJoined;
 import com.collabze.team.OwnershipTransferred;
@@ -50,6 +54,36 @@ class ActivityListener {
     void on(IdeaStatusChanged event) {
         teams.teamIdForIdea(event.ideaId()).ifPresent(teamId -> activity.record(teamId, event.ownerId(),
                 ActivityType.STATUS_CHANGED, payload("from", event.from().name(), "to", event.to().name())));
+    }
+
+    @ApplicationModuleListener
+    void on(TaskCreated event) {
+        activity.record(event.teamId(), event.createdBy(), ActivityType.TASK_CREATED,
+                payload("number", String.valueOf(event.number()), "title", event.title(),
+                        "subjectId", event.assigneeId()), event.occurredAt());
+    }
+
+    @ApplicationModuleListener
+    void on(TaskAssigned event) {
+        if (event.onCreation()) {
+            return;  // shown as "added #n for ..." (TASK_CREATED)
+        }
+        activity.record(event.teamId(), event.assignedBy(), ActivityType.TASK_ASSIGNED,
+                payload("number", String.valueOf(event.number()), "title", event.title(),
+                        "subjectId", event.assigneeId()), event.occurredAt());
+    }
+
+    @ApplicationModuleListener
+    void on(TaskStatusChanged event) {
+        activity.record(event.teamId(), event.changedBy(), ActivityType.TASK_STATUS_CHANGED,
+                payload("number", String.valueOf(event.number()), "title", event.title(),
+                        "fromColumn", event.from().name(), "toColumn", event.to().name()), event.occurredAt());
+    }
+
+    @ApplicationModuleListener
+    void on(TaskDeleted event) {
+        activity.record(event.teamId(), event.deletedBy(), ActivityType.TASK_DELETED,
+                payload("number", String.valueOf(event.number()), "title", event.title()), event.occurredAt());
     }
 
     private static Map<String, Object> payload(Object... pairs) {

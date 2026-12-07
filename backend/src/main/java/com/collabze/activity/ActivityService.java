@@ -4,6 +4,7 @@ import com.collabze.team.TeamAccessService;
 import com.collabze.user.UserService;
 import com.collabze.user.UserService.Member;
 import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -38,7 +39,13 @@ public class ActivityService {
 
     @Transactional
     void record(UUID teamId, UUID actorId, ActivityType type, Map<String, Object> payload) {
-        store.insert(teamId, actorId, type, json.writeValueAsString(payload), clock.instant());
+        record(teamId, actorId, type, payload, clock.instant());
+    }
+
+    /** @param at when it happened (listeners run later and in any order, so events carry their own time) */
+    @Transactional
+    void record(UUID teamId, UUID actorId, ActivityType type, Map<String, Object> payload, Instant at) {
+        store.insert(teamId, actorId, type, json.writeValueAsString(payload), at);
     }
 
     /** Members only; anyone else gets 404. */

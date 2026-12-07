@@ -69,6 +69,20 @@ public class TeamService {
         return store.findTeamIdByIdea(ideaId);
     }
 
+    /**
+     * The team's next task number ({@code UPDATE ... RETURNING}, never {@code MAX() + 1}). Call inside the
+     * transaction that inserts the task: parallel callers wait on the team row and get consecutive numbers.
+     */
+    @Transactional
+    public int nextTaskNumber(UUID teamId) {
+        return store.nextTaskNumber(teamId);
+    }
+
+    @Transactional(readOnly = true)
+    public String name(UUID teamId) {
+        return store.findTeam(teamId).map(TeamStore.TeamRow::name).orElseThrow();
+    }
+
     /** Something the member did on the team (a chat message, a task change) counts as activity. */
     @Transactional
     public void recordActivity(UUID teamId, UUID userId) {

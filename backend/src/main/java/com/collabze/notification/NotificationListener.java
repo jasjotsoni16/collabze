@@ -4,6 +4,7 @@ import com.collabze.application.ApplicationDecided;
 import com.collabze.application.ApplicationSubmitted;
 import com.collabze.idea.IdeaStatus;
 import com.collabze.idea.IdeaStatusChanged;
+import com.collabze.task.TaskAssigned;
 import com.collabze.team.MemberDeparted;
 import com.collabze.team.MemberJoined;
 import com.collabze.team.OwnershipTransferred;
@@ -89,6 +90,13 @@ class NotificationListener {
     }
 
     /** Key/value pairs; null values are left out. */
+    @ApplicationModuleListener
+    void on(TaskAssigned event) {
+        notifications.send(List.of(event.assigneeId()), event.assignedBy(), NotificationType.TASK_ASSIGNED,
+                payload("teamId", event.teamId(), "teamName", event.teamName(), "taskId", event.taskId(),
+                        "number", String.valueOf(event.number()), "title", event.title()));
+    }
+
     private static Map<String, Object> payload(Object... pairs) {
         Map<String, Object> map = new LinkedHashMap<>();
         for (int i = 0; i < pairs.length; i += 2) {

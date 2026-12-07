@@ -57,6 +57,12 @@ class TeamStore {
                 .query(UUID.class).optional();
     }
 
+    /** The next task number; the row lock it takes serialises parallel creations until commit. */
+    int nextTaskNumber(UUID teamId) {
+        return jdbc.sql("update teams set task_seq = task_seq + 1 where id = :id returning task_seq")
+                .param("id", teamId).query(Integer.class).single();
+    }
+
     Optional<TeamRow> findTeam(UUID teamId) {
         return jdbc.sql("select id, idea_id, name from teams where id = :id").param("id", teamId)
                 .query(TeamRow.class).optional();

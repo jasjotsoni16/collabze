@@ -19,5 +19,7 @@ public enum NotificationType {
     /** To the members, not the owner. */
     IDEA_SHIPPED,
     /** To the members, not the owner. */
-    IDEA_CLOSED
+    IDEA_CLOSED,
+    /** To the assignee, unless they assigned themselves. */
+    TASK_ASSIGNED
 }
