@@ -33,7 +33,7 @@ const tabClass = ({ isActive }: { isActive: boolean }) =>
   )
 
 /**
- * A team's frame: name, status, leave, and tabs (Chat, Members, Activity). Members only; anyone else sees
+ * A team's frame: name, status, leave, and tabs (Chat, Tasks, Members, Activity). Members only; anyone else sees
  * "not available" (the server answers 404).
  */
 export default function TeamPage({ now }: { now?: Date }) {
@@ -110,6 +110,9 @@ export default function TeamPage({ now }: { now?: Date }) {
         <NavLink to={`/app/teams/${data.id}/chat`} className={tabClass}>
           Chat
           <UnreadMessages count={unread.data?.get(data.id)} className="ml-1.5" />
+        </NavLink>
+        <NavLink to={`/app/teams/${data.id}/tasks`} className={tabClass}>
+          Tasks
         </NavLink>
         <NavLink to={`/app/teams/${data.id}/members`} className={tabClass}>
           Members

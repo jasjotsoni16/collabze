@@ -37,6 +37,11 @@ export function describeNotification({ type, actor, payload }: AppNotification):
       return { segments: [who, ' marked ', idea, ' as shipped'], href: teamHref }
     case 'IDEA_CLOSED':
       return { segments: [who, ' closed ', idea], href: ideaHref }
+    case 'TASK_ASSIGNED':
+      return {
+        segments: [who, ' assigned you ', { strong: `#${payload.number ?? '?'} ${payload.title ?? 'a task'}` }, ' in ', team],
+        href: payload.teamId ? `/app/teams/${payload.teamId}/tasks` : '/app/teams',
+      }
   }
 }
 

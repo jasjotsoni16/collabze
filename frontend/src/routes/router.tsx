@@ -72,6 +72,7 @@ export const routes: RouteObject[] = [
                 children: [
                   { index: true, element: <Navigate to="chat" replace /> },
                   { path: 'chat', lazy: page(() => import('@/pages/app/teams/team-chat-page')) },
+                  { path: 'tasks', lazy: page(() => import('@/pages/app/teams/team-tasks-page')) },
                   { path: 'members', lazy: page(() => import('@/pages/app/teams/team-members-page')) },
                   { path: 'activity', lazy: page(() => import('@/pages/app/teams/team-activity-page')) },
                 ],

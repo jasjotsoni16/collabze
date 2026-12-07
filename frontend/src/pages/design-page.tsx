@@ -23,6 +23,8 @@ import { ChatComposer } from '@/features/chat/components/chat-composer'
 import { ChatMessageItem } from '@/features/chat/components/chat-message-item'
 import type { ChatMessage } from '@/features/chat/types'
 import { IdeaCard } from '@/features/ideas/components/idea-card'
+import { TaskCard } from '@/features/tasks/components/task-card'
+import type { Task } from '@/features/tasks/types'
 import { NotificationItem } from '@/features/notifications/components/notification-item'
 import { UnreadBadge } from '@/features/notifications/components/unread-badge'
 import type { AppNotification } from '@/features/notifications/types'
@@ -143,6 +145,30 @@ const sampleChat: { message: ChatMessage; startsGroup: boolean }[] = [
   { message: chatSample('design-c2', designRiya, 'Standup at 6 pm IST works for everyone?', 39, { editedAt: minutesAgo(38) }), startsGroup: false },
   { message: chatSample('design-c3', designArjun, 'Works for me. I will start with the API schema.', 5), startsGroup: true },
   { message: chatSample('design-c4', designArjun, null, 4, { deleted: true }), startsGroup: false },
+]
+
+const taskSample = (number: number, title: string, extra: Partial<Task> = {}): Task => ({
+  id: `design-task-${number}`,
+  teamId: 'design-team',
+  number,
+  title,
+  description: null,
+  status: 'TODO',
+  assignee: null,
+  createdBy: designRiya,
+  position: 'i',
+  dueDate: null,
+  version: 0,
+  createdAt: minutesAgo(600),
+  updatedAt: minutesAgo(600),
+  ...extra,
+})
+// Cards in their states: plain, assigned with a due date, overdue, done.
+const sampleTasks: Task[] = [
+  taskSample(3, 'Pick a name for the bot'),
+  taskSample(7, 'Write the transcript API with pagination', { assignee: designArjun, dueDate: '2026-12-20' }),
+  taskSample(9, 'Fix the upload timeout', { status: 'IN_PROGRESS', assignee: designRiya, dueDate: '2026-11-30' }),
+  taskSample(1, 'Sketch the schema', { status: 'DONE', assignee: designArjun }),
 ]
 
 function SkillMultiSelectDemo({ skills }: { skills: Skill[] }) {
@@ -402,6 +428,20 @@ export default function DesignPage() {
             <p className="font-mono text-xs text-muted-foreground">Composer (Enter sends, Shift+Enter adds a line)</p>
             <ChatComposer placeholder="Message Lecture Lens" onSend={async (body) => toast.success(`Sent: ${body}`)} />
           </div>
+        </div>
+      </Section>
+
+      <Section title="Tasks">
+        <div className="grid max-w-3xl gap-3 sm:grid-cols-2">
+          {sampleTasks.map((task) => (
+            <TaskCard
+              key={task.id}
+              task={task}
+              now={PREVIEW_NOW}
+              onOpen={() => toast('Opens the task dialog in the app')}
+              onMoveTo={(_, status) => toast(`Moves to ${status} in the app`)}
+            />
+          ))}
         </div>
       </Section>
 

@@ -4,6 +4,7 @@ import {
   CircleCheck,
   CircleX,
   Crown,
+  ListChecks,
   PartyPopper,
   Send,
   UserMinus,
@@ -26,6 +27,7 @@ const icons: Record<NotificationType, LucideIcon> = {
   OWNERSHIP_RECEIVED: Crown,
   IDEA_SHIPPED: PartyPopper,
   IDEA_CLOSED: Archive,
+  TASK_ASSIGNED: ListChecks,
 }
 
 interface NotificationItemProps {

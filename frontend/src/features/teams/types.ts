@@ -1,4 +1,5 @@
 import type { IdeaStatus } from '@/features/ideas/types'
+import type { TaskStatus } from '@/features/tasks/types'
 
 export type TeamRole = 'OWNER' | 'MEMBER'
 
@@ -47,7 +48,16 @@ export interface ProjectCredit {
   joinedAt: string
 }
 
-export type ActivityType = 'MEMBER_JOINED' | 'MEMBER_LEFT' | 'MEMBER_REMOVED' | 'OWNERSHIP_TRANSFERRED' | 'STATUS_CHANGED'
+export type ActivityType =
+  | 'MEMBER_JOINED'
+  | 'MEMBER_LEFT'
+  | 'MEMBER_REMOVED'
+  | 'OWNERSHIP_TRANSFERRED'
+  | 'STATUS_CHANGED'
+  | 'TASK_CREATED'
+  | 'TASK_ASSIGNED'
+  | 'TASK_STATUS_CHANGED'
+  | 'TASK_DELETED'
 
 export interface ActivityPerson {
   id: string
@@ -64,7 +74,16 @@ export interface ActivityEvent {
   actor: ActivityPerson | null
   /** Who it was done to (removed member, new owner). */
   subject: ActivityPerson | null
-  payload: { roleTitle?: string; from?: IdeaStatus; to?: IdeaStatus }
+  payload: {
+    roleTitle?: string
+    from?: IdeaStatus
+    to?: IdeaStatus
+    /** Task entries: the task as it was. */
+    number?: string
+    title?: string
+    fromColumn?: TaskStatus
+    toColumn?: TaskStatus
+  }
   createdAt: string
 }
 

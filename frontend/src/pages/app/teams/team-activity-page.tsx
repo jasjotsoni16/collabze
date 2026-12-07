@@ -1,9 +1,24 @@
-import { Activity, Archive, Crown, Hammer, Megaphone, PartyPopper, RotateCcw, UserMinus, UserPlus } from 'lucide-react'
+import {
+  Activity,
+  Archive,
+  ArrowRightLeft,
+  CirclePlus,
+  Crown,
+  Hammer,
+  ListChecks,
+  Megaphone,
+  PartyPopper,
+  RotateCcw,
+  Trash2,
+  UserMinus,
+  UserPlus,
+} from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { toApiError } from '@/api/problem'
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { ideaStatusLabel, type IdeaStatus } from '@/features/ideas/types'
+import { STATUS_LABELS } from '@/features/tasks/types'
 import { useTeamActivity } from '@/features/teams/api'
 import type { ActivityEvent } from '@/features/teams/types'
 import { formatRelative } from '@/lib/format'
@@ -38,6 +53,7 @@ function statusSentence(to: IdeaStatus | undefined): string {
 function describe(event: ActivityEvent): { icon: LucideIcon; text: string } {
   const subject = event.subject?.displayName ?? 'a former member'
   const role = event.payload.roleTitle
+  const taskName = `#${event.payload.number ?? '?'} “${event.payload.title ?? 'a task'}”`
   switch (event.type) {
     case 'MEMBER_JOINED':
       return { icon: UserPlus, text: role ? `joined as ${role}` : 'joined' }
@@ -51,6 +67,29 @@ function describe(event: ActivityEvent): { icon: LucideIcon; text: string } {
       const to = event.payload.to
       return { icon: (to && statusIcons[to]) || Activity, text: statusSentence(to) }
     }
+    case 'TASK_CREATED':
+      return {
+        icon: CirclePlus,
+        text: !event.subject
+          ? `added ${taskName}`
+          : event.subject.id === event.actor?.id
+            ? `added ${taskName} and took it`
+            : `added ${taskName} for ${subject}`,
+      }
+    case 'TASK_ASSIGNED':
+      return {
+        icon: ListChecks,
+        text: event.subject && event.subject.id === event.actor?.id ? `took ${taskName}` : `assigned ${taskName} to ${subject}`,
+      }
+    case 'TASK_STATUS_CHANGED': {
+      const to = event.payload.toColumn
+      return {
+        icon: to === 'DONE' ? PartyPopper : ArrowRightLeft,
+        text: to === 'DONE' ? `finished ${taskName}` : `moved ${taskName} to ${to ? STATUS_LABELS[to] : 'another column'}`,
+      }
+    }
+    case 'TASK_DELETED':
+      return { icon: Trash2, text: `deleted ${taskName}` }
   }
 }
 

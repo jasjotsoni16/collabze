@@ -8,6 +8,7 @@ export type NotificationType =
   | 'OWNERSHIP_RECEIVED'
   | 'IDEA_SHIPPED'
   | 'IDEA_CLOSED'
+  | 'TASK_ASSIGNED'
 
 /** Who caused it; null if their account is gone. Read fresh, so the name and avatar are current. */
 export interface NotificationActor {
@@ -25,6 +26,10 @@ export interface NotificationPayload {
   teamName?: string
   roleTitle?: string
   applicationId?: string
+  /** TASK_ASSIGNED: the task as it was when assigned. */
+  taskId?: string
+  number?: string
+  title?: string
 }
 
 /** One notification (GET /me/notifications). Named so it does not clash with the DOM's Notification. */

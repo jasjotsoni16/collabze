@@ -17,6 +17,13 @@ describe('describeNotification', () => {
     const removed = notification({ type: 'REMOVED_FROM_TEAM', payload: { ideaId: 'idea-1', teamId: 'team-1', teamName: 'Lecture Lens' } })
     // A removed member can no longer open the team, so the link goes to the public idea page.
     expect(describeNotification(removed).href).toBe('/ideas/idea-1')
+
+    const assigned = notification({
+      type: 'TASK_ASSIGNED',
+      payload: { teamId: 'team-1', teamName: 'Lecture Lens', taskId: 'task-1', number: '12', title: 'Set up CI' },
+    })
+    expect(notificationSentence(assigned)).toBe('Arjun Rao assigned you #12 Set up CI in Lecture Lens')
+    expect(describeNotification(assigned).href).toBe('/app/teams/team-1/tasks')
   })
 
   it('copes with a deleted account and missing titles', () => {

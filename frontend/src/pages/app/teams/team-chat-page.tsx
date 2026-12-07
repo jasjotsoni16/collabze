@@ -22,6 +22,7 @@ import { ChatMessageItem } from '@/features/chat/components/chat-message-item'
 import { toRows } from '@/features/chat/grouping'
 import type { ChatEvent, ChatMessage } from '@/features/chat/types'
 import { useOnReconnect, useRealtime, useRealtimeStatus } from '@/realtime/hooks'
+import { useMinuteClock } from '@/lib/use-minute-clock'
 import { useTeamContext } from './team-context'
 
 /** Within this distance of the bottom, new messages keep the view pinned to the latest one. */
@@ -218,17 +219,6 @@ export default function TeamChatPage() {
       </Dialog>
     </section>
   )
-}
-
-/** The current time, refreshed every minute (edit windows close, "Today" becomes "Yesterday"). */
-function useMinuteClock(fixed?: Date): Date {
-  const [now, setNow] = useState(() => fixed ?? new Date())
-  useEffect(() => {
-    if (fixed) return
-    const timer = setInterval(() => setNow(new Date()), 60_000)
-    return () => clearInterval(timer)
-  }, [fixed])
-  return fixed ?? now
 }
 
 /** A day divider (when the day changes) followed by the message. */
