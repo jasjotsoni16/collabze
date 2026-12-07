@@ -38,6 +38,12 @@ public class TeamAccessService implements IdeaMembership {
         return membership;
     }
 
+    /** For checks that must not throw, such as a WebSocket SUBSCRIBE. */
+    @Transactional(readOnly = true)
+    public boolean isActiveMember(UUID teamId, UUID userId) {
+        return store.activeMember(teamId, userId).isPresent();
+    }
+
     @Override
     @Transactional(readOnly = true)
     public boolean isMember(UUID ideaId, UUID userId) {

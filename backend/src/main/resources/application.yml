@@ -100,6 +100,8 @@ app:
   ideas:
     max-active-per-owner: 5
     create-limit: { capacity: 10, period: 24h }
+  chat:
+    send-limit: { capacity: 30, period: 1m }
   applications:
     submit-limit: { capacity: 20, period: 24h }
   storage:

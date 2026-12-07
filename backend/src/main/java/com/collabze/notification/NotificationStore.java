@@ -25,15 +25,21 @@ class NotificationStore {
     record Row(UUID id, UUID actorId, String type, String payload, OffsetDateTime readAt, OffsetDateTime createdAt) {
     }
 
-    void insert(Collection<UUID> recipientIds, UUID actorId, NotificationType type, String payloadJson, Instant now) {
+    /** @return the new notification's id for each recipient */
+    java.util.Map<UUID, UUID> insert(Collection<UUID> recipientIds, UUID actorId, NotificationType type,
+            String payloadJson, Instant now) {
+        java.util.Map<UUID, UUID> ids = new java.util.LinkedHashMap<>();
         for (UUID recipientId : recipientIds) {
+            UUID id = UUID.randomUUID();
+            ids.put(recipientId, id);
             jdbc.sql("""
                     insert into notifications (id, recipient_id, actor_id, type, payload, created_at)
                     values (:id, :recipientId, :actorId, :type, cast(:payload as jsonb), :now)""")
-                    .param("id", UUID.randomUUID()).param("recipientId", recipientId).param("actorId", actorId)
+                    .param("id", id).param("recipientId", recipientId).param("actorId", actorId)
                     .param("type", type.name()).param("payload", payloadJson).param("now", utc(now))
                     .update();
         }
+        return ids;
     }
 
     /**

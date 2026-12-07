@@ -47,6 +47,8 @@ class SecurityConfig {
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers("/error").permitAll()
+                        // WebSocket handshake; the STOMP CONNECT frame carries the token (StompAuthInterceptor).
+                        .requestMatchers("/ws").permitAll()
                         .requestMatchers(HttpMethod.POST, CHANGE_PASSWORD).authenticated()
                         .requestMatchers("/api/v1/auth/**").permitAll()
                         // Public reads: skills, member profiles and their projects, uploaded files (avatars), ideas.

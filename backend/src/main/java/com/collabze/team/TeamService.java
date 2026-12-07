@@ -69,6 +69,12 @@ public class TeamService {
         return store.findTeamIdByIdea(ideaId);
     }
 
+    /** Something the member did on the team (a chat message, a task change) counts as activity. */
+    @Transactional
+    public void recordActivity(UUID teamId, UUID userId) {
+        store.touch(teamId, userId, clock.instant(), ACTIVITY_RESOLUTION);
+    }
+
     /** Everyone on the team now, owner first. */
     @Transactional(readOnly = true)
     public List<UUID> activeMemberIds(UUID teamId) {

@@ -1,6 +1,7 @@
 package com.collabze.notification;
 
 import com.collabze.common.error.NotFoundException;
+import com.collabze.realtime.RealtimePublisher;
 import com.collabze.user.UserService;
 import com.collabze.user.UserService.Member;
 import java.time.Clock;
@@ -25,21 +26,34 @@ public class NotificationService {
     private final UserService users;
     private final JsonMapper json;
     private final Clock clock;
+    private final RealtimePublisher realtime;
 
-    NotificationService(NotificationStore store, UserService users, JsonMapper json, Clock clock) {
+    NotificationService(NotificationStore store, UserService users, JsonMapper json, Clock clock,
+            RealtimePublisher realtime) {
         this.store = store;
         this.users = users;
         this.json = json;
         this.clock = clock;
+        this.realtime = realtime;
     }
 
-    /** Stores one notification per recipient; the actor never notifies themselves. */
+    /**
+     * Stores one notification per recipient (the actor never notifies themselves) and pushes it to their open tabs
+     * once stored.
+     */
     @Transactional
     void send(Collection<UUID> recipientIds, UUID actorId, NotificationType type, Map<String, Object> payload) {
         List<UUID> recipients = recipientIds.stream().distinct().filter(id -> !id.equals(actorId)).toList();
-        if (!recipients.isEmpty()) {
-            store.insert(recipients, actorId, type, json.writeValueAsString(payload), clock.instant());
+        if (recipients.isEmpty()) {
+            return;
         }
+        java.time.Instant now = clock.instant();
+        Map<UUID, UUID> ids = store.insert(recipients, actorId, type, json.writeValueAsString(payload), now);
+        Member actor = actorId == null ? null : users.members(List.of(actorId)).get(actorId);
+        NotificationView.Actor actorView = actor == null ? null
+                : new NotificationView.Actor(actor.id(), actor.username(), actor.displayName(), actor.avatarUrl());
+        ids.forEach((recipientId, id) -> realtime.notification(recipientId,
+                new NotificationView(id, type, actorView, payload, false, now)));
     }
 
     /** @param beforeId the last id of the previous page, or null for the newest */
