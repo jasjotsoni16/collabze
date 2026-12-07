@@ -22,6 +22,8 @@ export const authApi = {
   resendVerification: (email: string) =>
     api.post<void>('/auth/verify-email/resend', { email }).then(() => undefined),
 
+  /** Signs in to the shared demo account (404 `demo_unavailable` when the server has none). */
+  demo: () => api.post<SessionResponse>('/auth/demo').then((response) => response.data),
   login: (email: string, password: string) =>
     api.post<SessionResponse>('/auth/login', { email, password }).then((response) => response.data),
 

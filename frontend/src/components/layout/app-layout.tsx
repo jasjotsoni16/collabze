@@ -234,6 +234,12 @@ export function AppLayout() {
 
       <main id="main" className="min-w-0 px-5 py-8 sm:px-8 lg:px-12 lg:py-10">
         <div className="max-w-5xl">
+          {user.demo ? (
+            <p className="mb-6 rounded-lg border border-border bg-warning-soft px-4 py-2.5 text-sm text-foreground">
+              <span className="font-medium">You are in the shared demo account.</span> Other visitors see what you
+              change here. Sign out and create an account to post ideas of your own.
+            </p>
+          ) : null}
           <Outlet />
         </div>
       </main>

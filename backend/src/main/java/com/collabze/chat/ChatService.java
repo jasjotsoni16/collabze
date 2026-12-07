@@ -121,6 +121,22 @@ public class ChatService {
                 .toList();
     }
 
+    /**
+     * Who wrote a message {@code readerId} can see (a live message in one of their teams), for reports.
+     *
+     * @return the sender, or null if their account is gone
+     * @throws NotFoundException if the reader cannot see it
+     */
+    @Transactional(readOnly = true)
+    public UUID senderOf(UUID messageId, UUID readerId) {
+        ChatStore.Row row = store.findById(messageId).filter(found -> found.deletedAt() == null)
+                .orElseThrow(ChatService::notFound);
+        if (!access.isActiveMember(row.teamId(), readerId)) {
+            throw notFound();
+        }
+        return row.senderId();
+    }
+
     private ChatStore.Row live(UUID teamId, UUID messageId) {
         return store.find(teamId, messageId).filter(row -> row.deletedAt() == null).orElseThrow(ChatService::notFound);
     }

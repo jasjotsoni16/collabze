@@ -20,6 +20,9 @@ import { profileKeys, useMyProfile } from '@/features/profile/api'
 import { AvatarUpload } from '@/features/profile/components/avatar-upload'
 import { ProfileForm } from '@/features/profile/components/profile-form'
 import { SkillsForm } from '@/features/profile/components/skills-form'
+import { useMyBlocks } from '@/features/safety/api'
+import { useSkills } from '@/features/skills/api'
+import { BlockedList } from '@/features/safety/components/blocked-list'
 import { applyServerErrors } from '@/lib/forms'
 import { cn } from '@/lib/utils'
 
@@ -209,11 +212,13 @@ export default function SettingsPage() {
   const queryClient = useQueryClient()
   const { hash } = useLocation()
   const profileLoaded = useMyProfile().isSuccess
+  const blocksLoaded = useMyBlocks().isSuccess
+  const skillsLoaded = useSkills().isSuccess
 
-  // Jump to #section links (from the dashboard and profile); again once the profile forms above have loaded.
+  // Jump to #section links (from the dashboard and profile); again once the sections above have loaded.
   useEffect(() => {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
-  }, [hash, profileLoaded])
+  }, [hash, profileLoaded, blocksLoaded, skillsLoaded])
 
   return (
     <div>
@@ -248,7 +253,19 @@ export default function SettingsPage() {
           title="Password"
           description="Changing it signs you out everywhere except this device."
         >
-          <ChangePasswordForm />
+          {user.demo ? (
+            <p className="text-sm text-muted-foreground">The demo account is shared, so its password can&apos;t be changed.</p>
+          ) : (
+            <ChangePasswordForm />
+          )}
+        </SettingsSection>
+
+        <SettingsSection
+          id="blocked"
+          title="Blocked people"
+          description="They can't apply to your ideas and you can't apply to theirs. They are not told."
+        >
+          <BlockedList />
         </SettingsSection>
       </div>
     </div>

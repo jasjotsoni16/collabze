@@ -99,4 +99,37 @@ describe('LoginPage', () => {
 
     expect(await screen.findByText('onboarding')).toBeInTheDocument()
   })
+
+  it('opens the shared demo account, or explains when there is none', async () => {
+    let available = false
+    restore = mockApi({
+      'POST /auth/demo': () =>
+        available
+          ? {
+              status: 200,
+              data: {
+                accessToken: 'token',
+                expiresAt: new Date(Date.now() + 900_000).toISOString(),
+                user: {
+                  id: 'd', email: 'you@demo.collabze.invalid', username: 'demo', displayName: 'Sam (demo)',
+                  avatarUrl: null, timezone: 'Europe/London', hoursPerWeek: 6, emailVerified: true, onboarded: true,
+                  demo: true,
+                },
+              },
+            }
+          : {
+              status: 404,
+              data: { status: 404, title: 'No demo here', detail: 'This server has no demo account.', code: 'demo_unavailable' },
+            },
+    }).restore
+    renderLogin()
+
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: 'Try the demo account' }))
+    expect(await screen.findByText('This server has no demo account.')).toBeInTheDocument()
+
+    available = true
+    await user.click(screen.getByRole('button', { name: 'Try the demo account' }))
+    expect(await screen.findByText('app home')).toBeInTheDocument()
+  })
 })

@@ -37,6 +37,8 @@ app:
     submit-limit: { capacity: 1000, period: 1m }
   chat:
     send-limit: { capacity: 1000, period: 1m }
+  safety:
+    report-limit: { capacity: 1000, period: 1m }
   storage:
     local-dir: target/test-uploads
   mail:

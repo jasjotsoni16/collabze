@@ -45,7 +45,16 @@ function ProfileLink({ href, icon: Icon, label }: { href: string; icon: typeof G
 }
 
 /** A member's public profile. `isOwn` adds edit shortcuts and turns empty sections into prompts. */
-export function ProfileView({ profile, isOwn }: { profile: Profile; isOwn: boolean }) {
+export function ProfileView({
+  profile,
+  isOwn,
+  actions,
+}: {
+  profile: Profile
+  isOwn: boolean
+  /** Shown on other people's profiles (report, block). */
+  actions?: ReactNode
+}) {
   const levels = LEVEL_ORDER.map((level) => ({
     level,
     skills: profile.skills.filter((skill) => skill.level === level),
@@ -73,7 +82,9 @@ export function ProfileView({ profile, isOwn }: { profile: Profile; isOwn: boole
                   Edit profile
                 </Link>
               </Button>
-            ) : null}
+            ) : (
+              actions
+            )}
           </div>
           {profile.bio ? (
             <p className="mt-4 max-w-2xl text-[0.9375rem] leading-relaxed whitespace-pre-line text-foreground/85">

@@ -36,6 +36,15 @@ export default function LoginPage() {
     onError: (error) => setFormError(toApiError(error)),
   })
 
+  const demo = useMutation({
+    mutationFn: authApi.demo,
+    onSuccess: (response) => {
+      session.signIn(response)
+      navigate('/app', { replace: true })
+    },
+    onError: (error) => setFormError(toApiError(error)),
+  })
+
   const resend = useMutation({
     mutationFn: () => authApi.resendVerification(form.getValues('email')),
   })
@@ -121,11 +130,26 @@ export default function LoginPage() {
             <FieldError id="password-error" errors={[errors.password]} />
           </Field>
 
-          <Button type="submit" size="lg" className="w-full" disabled={login.isPending}>
+          <Button type="submit" size="lg" className="w-full" disabled={login.isPending || demo.isPending}>
             {login.isPending ? 'Signing in…' : 'Sign in'}
           </Button>
         </FieldGroup>
       </form>
+      <div className="mt-6 border-t border-border pt-6 text-center">
+        <p className="text-sm text-muted-foreground">Just looking? Use a shared account with a team, a board and chat.</p>
+        <Button
+          type="button"
+          variant="outline"
+          className="mt-3 w-full"
+          disabled={login.isPending || demo.isPending}
+          onClick={() => {
+            setFormError(null)
+            demo.mutate()
+          }}
+        >
+          {demo.isPending ? 'Opening the demo…' : 'Try the demo account'}
+        </Button>
+      </div>
     </AuthLayout>
   )
 }

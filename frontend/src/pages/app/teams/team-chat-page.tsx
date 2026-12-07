@@ -22,6 +22,8 @@ import { ChatMessageItem } from '@/features/chat/components/chat-message-item'
 import { toRows } from '@/features/chat/grouping'
 import type { ChatEvent, ChatMessage } from '@/features/chat/types'
 import { useOnReconnect, useRealtime, useRealtimeStatus } from '@/realtime/hooks'
+import { ReportDialog } from '@/features/safety/components/report-dialog'
+import type { ReportTarget } from '@/features/safety/types'
 import { useMinuteClock } from '@/lib/use-minute-clock'
 import { useTeamContext } from './team-context'
 
@@ -36,6 +38,7 @@ export default function TeamChatPage() {
   const history = useChatHistory(team.id)
   const status = useRealtimeStatus()
   const [toDelete, setToDelete] = useState<ChatMessage | null>(null)
+  const [reporting, setReporting] = useState<ReportTarget | null>(null)
 
   const scroller = useRef<HTMLDivElement>(null)
   const pinned = useRef(true)
@@ -190,6 +193,7 @@ export default function TeamChatPage() {
                         now={now}
                         onEdit={edit}
                         onDelete={setToDelete}
+                        onReport={(item) => setReporting({ type: 'MESSAGE', id: item.id, label: 'this message' })}
                       />
                     }
                   />
@@ -217,6 +221,7 @@ export default function TeamChatPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <ReportDialog target={reporting} onClose={() => setReporting(null)} />
     </section>
   )
 }

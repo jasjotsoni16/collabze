@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent } from 'react'
 import { Link } from 'react-router'
-import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
+import { Flag, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 import { UserAvatar } from '@/components/common/user-avatar'
 import { Button } from '@/components/ui/button'
 import {
@@ -22,6 +22,8 @@ interface ChatMessageItemProps {
   now: Date
   onEdit: (message: ChatMessage, body: string) => Promise<unknown>
   onDelete: (message: ChatMessage) => void
+  /** Others' messages can be reported. */
+  onReport?: (message: ChatMessage) => void
 }
 
 /** One message; the first of a run shows who wrote it. Own messages can be edited (15 min) and deleted. */
@@ -33,6 +35,7 @@ export function ChatMessageItem({
   now,
   onEdit,
   onDelete,
+  onReport,
 }: ChatMessageItemProps) {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(message.body ?? '')
@@ -40,6 +43,7 @@ export function ChatMessageItem({
   const name = message.sender?.displayName ?? 'Former member'
   const canEdit = isMine && !message.deleted && now.getTime() - at.getTime() < EDIT_WINDOW_MS
   const canDelete = !message.deleted && (isMine || canModerate)
+  const canReport = !message.deleted && !isMine && !!onReport
 
   const save = async () => {
     const body = draft.trim()
@@ -132,7 +136,7 @@ export function ChatMessageItem({
           </p>
         )}
       </div>
-      {(canEdit || canDelete) && !editing ? (
+      {(canEdit || canDelete || canReport) && !editing ? (
         <div className="absolute top-0 right-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 has-[[data-state=open]]:opacity-100">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -150,6 +154,12 @@ export function ChatMessageItem({
                 >
                   <Pencil strokeWidth={1.75} aria-hidden="true" />
                   Edit
+                </DropdownMenuItem>
+              ) : null}
+              {canReport ? (
+                <DropdownMenuItem onSelect={() => onReport?.(message)}>
+                  <Flag strokeWidth={1.75} aria-hidden="true" />
+                  Report
                 </DropdownMenuItem>
               ) : null}
               {canDelete ? (

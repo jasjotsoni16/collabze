@@ -6,6 +6,7 @@ import { EmptyState, ErrorState } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useCurrentUser } from '@/features/auth/use-session'
+import { MemberSafetyMenu } from '@/features/safety/components/member-safety-menu'
 import { useProfile } from '@/features/profile/api'
 import { ProfileView } from '@/features/profile/components/profile-view'
 
@@ -59,5 +60,12 @@ export default function ProfilePage() {
     return <ErrorState message={error.message} onRetry={() => void profile.refetch()} />
   }
 
-  return <ProfileView profile={profile.data} isOwn={profile.data.id === me.id} />
+  const isOwn = profile.data.id === me.id
+  return (
+    <ProfileView
+      profile={profile.data}
+      isOwn={isOwn}
+      actions={isOwn ? undefined : <MemberSafetyMenu person={profile.data} />}
+    />
+  )
 }

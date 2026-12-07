@@ -102,8 +102,13 @@ app:
     create-limit: { capacity: 10, period: 24h }
   chat:
     send-limit: { capacity: 30, period: 1m }
+  safety:
+    report-limit: { capacity: 10, period: 1h }
   applications:
     submit-limit: { capacity: 20, period: 24h }
+  demo:
+    # Seed the shared demo account and sample data at startup (once). Off unless a profile or APP_DEMO_ENABLED turns it on.
+    enabled: ${APP_DEMO_ENABLED:false}
   storage:
     # Uploaded files on local disk (gitignored). Production storage is decided at launch (Phase 9).
     local-dir: ${STORAGE_DIR:./.data/uploads}

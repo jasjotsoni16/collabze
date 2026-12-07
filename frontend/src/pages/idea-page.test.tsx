@@ -42,6 +42,19 @@ describe('IdeaPage', () => {
     expect(screen.getByText('UTC+4 – UTC+9')).toBeInTheDocument()
     expect(screen.getByText('2 days ago')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Edit/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Report idea' })).not.toBeInTheDocument()
+  })
+
+  it('lets a signed-in member report an idea they do not own', async () => {
+    session.signIn(sessionFor(riya))
+    restore = mockApi({
+      'GET /ideas/idea-1': () => ({ status: 200, data: ideaDetail() }),
+      'GET /me/applications': () => ({ status: 200, data: [] }),
+    }).restore
+    renderAt('/ideas/idea-1')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Report idea' }))
+    expect(await screen.findByRole('dialog', { name: 'Report this idea' })).toBeInTheDocument()
   })
 
   it('lets the owner read the details, edit and close the idea', async () => {

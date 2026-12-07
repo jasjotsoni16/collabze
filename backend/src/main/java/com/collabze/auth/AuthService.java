@@ -113,6 +113,19 @@ class AuthService {
         return startSession(users.get(credentials.get().userId()));
     }
 
+    /**
+     * Signs in to the shared demo account (seeded by the demo module), so visitors can look around without
+     * signing up. It has no usable password; 404 when this deployment has no demo.
+     */
+    @Transactional
+    public Session demo(String clientIp) {
+        rateLimiter.check("login-ip", clientIp, properties.rateLimits().login());
+        UserAccount account = users.findByEmail(UserAccount.DEMO_EMAIL)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "No demo here",
+                        "This server has no demo account.", "demo_unavailable"));
+        return startSession(account);
+    }
+
     /** Rotation and reuse detection live in {@link RefreshTokenService}; a reuse revocation must not roll back. */
     @Transactional(noRollbackFor = ApiException.class)
     public Session refresh(String refreshToken) {
@@ -129,7 +142,7 @@ class AuthService {
     @Transactional
     public void forgotPassword(String email, String clientIp) {
         rateLimiter.check("email-request", clientIp, properties.rateLimits().emailRequest());
-        users.findByEmail(email).ifPresent(user -> emails.sendPasswordReset(user.email(), user.displayName(),
+        users.findByEmail(email).filter(user -> !user.demo()).ifPresent(user -> emails.sendPasswordReset(user.email(), user.displayName(),
                 emailTokens.issue(user.id(), Purpose.RESET_PASSWORD)));
     }
 
@@ -149,6 +162,10 @@ class AuthService {
     /** Signs out every other session and returns a fresh one for the device that made the change. */
     @Transactional
     public Session changePassword(UUID userId, String currentPassword, String newPassword) {
+        if (users.get(userId).demo()) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Demo account",
+                    "The demo account is shared, so its password can't be changed.", "demo_account");
+        }
         if (!passwordMatches(currentPassword, users.passwordHash(userId))) {
             throw new InvalidFieldException("currentPassword", "Current password is incorrect.");
         }

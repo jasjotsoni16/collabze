@@ -13,6 +13,7 @@ import com.collabze.idea.IdeaRef;
 import com.collabze.idea.IdeaService;
 import com.collabze.idea.IdeaStatus;
 import com.collabze.idea.IdeaSummary;
+import com.collabze.safety.SafetyService;
 import com.collabze.team.TeamAccessService;
 import com.collabze.team.TeamService;
 import com.collabze.user.Profile;
@@ -44,19 +45,21 @@ public class ApplicationService {
     private final TeamService teams;
     private final TeamAccessService teamAccess;
     private final UserService users;
+    private final SafetyService safety;
     private final RateLimiter rateLimiter;
     private final ApplicationProperties properties;
     private final Clock clock;
     private final ApplicationEventPublisher events;
 
     ApplicationService(ApplicationRepository applications, IdeaService ideas, TeamService teams,
-            TeamAccessService teamAccess, UserService users, RateLimiter rateLimiter,
+            TeamAccessService teamAccess, UserService users, SafetyService safety, RateLimiter rateLimiter,
             ApplicationProperties properties, Clock clock, ApplicationEventPublisher events) {
         this.applications = applications;
         this.ideas = ideas;
         this.teams = teams;
         this.teamAccess = teamAccess;
         this.users = users;
+        this.safety = safety;
         this.rateLimiter = rateLimiter;
         this.properties = properties;
         this.clock = clock;
@@ -71,6 +74,10 @@ public class ApplicationService {
             throw conflict("Your own idea", "You cannot apply to your own idea.", "own_idea");
         }
         requireRecruiting(idea);
+        if (safety.blockedEitherWay(applicantId, idea.ownerId())) {
+            // Neutral wording: a block is never revealed to the person blocked.
+            throw conflict("Not available", "You can't apply to this idea.", "blocked");
+        }
         IdeaRef.Role role = idea.role(roleId)
                 .orElseThrow(() -> new InvalidFieldException("roleId", "This role is no longer part of the idea."));
         if (!role.hasOpenPlace()) {

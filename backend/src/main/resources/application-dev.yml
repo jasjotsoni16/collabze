@@ -13,3 +13,6 @@ app:
   auth:
     # http://localhost is not https; keep the cookie usable in every browser during development.
     cookie-secure: false
+  # Seeds the shared demo account and sample members into the dev branch on first start.
+  demo:
+    enabled: ${APP_DEMO_ENABLED:true}

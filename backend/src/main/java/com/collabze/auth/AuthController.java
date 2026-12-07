@@ -89,6 +89,12 @@ class AuthController {
         return respond(auth.login(request.email(), request.password(), http.getRemoteAddr()), response);
     }
 
+    /** "Try the demo": a session for the shared demo account, when this deployment seeded one. */
+    @PostMapping("/demo")
+    SessionResponse demo(HttpServletRequest http, HttpServletResponse response) {
+        return respond(auth.demo(http.getRemoteAddr()), response);
+    }
+
     @PostMapping("/refresh")
     SessionResponse refresh(@CookieValue(name = REFRESH_COOKIE, required = false) String refreshToken,
             HttpServletRequest http, HttpServletResponse response) {

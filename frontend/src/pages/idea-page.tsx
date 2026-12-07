@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
-import { ArrowLeft, CalendarDays, Clock, FileSearch, Globe, Lock } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Clock, FileSearch, Flag, Globe, Lock } from 'lucide-react'
 import { toApiError } from '@/api/problem'
 import { EmptyState, ErrorState } from '@/components/common/states'
 import { UserAvatar } from '@/components/common/user-avatar'
@@ -21,6 +21,8 @@ import { IdeaOwnerActions } from '@/features/ideas/components/idea-owner-actions
 import { IdeaStatusBadge } from '@/features/ideas/components/idea-status-badge'
 import { timezoneWindowLabel, weeksLabel } from '@/features/ideas/format'
 import { ideaStageLabel, isRecruiting, type IdeaDetail } from '@/features/ideas/types'
+import { ReportDialog } from '@/features/safety/components/report-dialog'
+import type { ReportTarget } from '@/features/safety/types'
 import { useMyTeams } from '@/features/teams/api'
 import { formatRelative } from '@/lib/format'
 import { useDocumentTitle } from '@/lib/use-document-title'
@@ -87,6 +89,7 @@ export default function IdeaPage({ now }: { now?: Date }) {
   const myApplications = useMyApplications(signedIn && !!viewer && !viewer.isOwner && !viewer.isMember)
   const myTeams = useMyTeams(signedIn && !!viewer?.isMember)
   const [applyingFor, setApplyingFor] = useState<string | null>(null)
+  const [reporting, setReporting] = useState<ReportTarget | null>(null)
 
   const back = (
     <Link
@@ -163,6 +166,18 @@ export default function IdeaPage({ now }: { now?: Date }) {
             <IdeaOwnerActions idea={data} />
           </div>
         ) : null}
+        {signedIn && !data.viewer.isOwner ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="mt-3 -ml-2 text-muted-foreground"
+            onClick={() => setReporting({ type: 'IDEA', id: data.id, label: 'this idea' })}
+          >
+            <Flag data-icon="inline-start" strokeWidth={1.75} />
+            Report idea
+          </Button>
+        ) : null}
+        <ReportDialog target={reporting} onClose={() => setReporting(null)} />
         <div className="mt-6 max-w-3xl space-y-3 empty:hidden">
           {team ? (
             <TeamMemberPanel

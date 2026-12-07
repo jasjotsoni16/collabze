@@ -23,6 +23,8 @@ import { ChatComposer } from '@/features/chat/components/chat-composer'
 import { ChatMessageItem } from '@/features/chat/components/chat-message-item'
 import type { ChatMessage } from '@/features/chat/types'
 import { IdeaCard } from '@/features/ideas/components/idea-card'
+import { ReportDialog } from '@/features/safety/components/report-dialog'
+import type { ReportTarget } from '@/features/safety/types'
 import { TaskCard } from '@/features/tasks/components/task-card'
 import type { Task } from '@/features/tasks/types'
 import { NotificationItem } from '@/features/notifications/components/notification-item'
@@ -174,6 +176,22 @@ const sampleTasks: Task[] = [
 function SkillMultiSelectDemo({ skills }: { skills: Skill[] }) {
   const [value, setValue] = useState<string[]>(skills.slice(0, 2).map((skill) => skill.id))
   return <SkillMultiSelect label="Skills for the demo role" skills={skills} value={value} onChange={setValue} max={4} />
+}
+
+/** The report dialog; sending goes to the real API (a dev session may refuse it). */
+function ReportDemo() {
+  const [target, setTarget] = useState<ReportTarget | null>(null)
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Button variant="outline" onClick={() => setTarget({ type: 'IDEA', id: 'preview-idea', label: 'this idea' })}>
+        Report an idea
+      </Button>
+      <Button variant="outline" onClick={() => setTarget({ type: 'USER', id: 'preview-user', label: 'Arjun Rao' })}>
+        Report a member
+      </Button>
+      <ReportDialog target={target} onClose={() => setTarget(null)} />
+    </div>
+  )
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -421,6 +439,7 @@ export default function DesignPage() {
                 now={PREVIEW_NOW}
                 onEdit={async () => toast.success('Edit saved (preview)')}
                 onDelete={() => toast('Delete asks for confirmation in the app')}
+                onReport={() => toast('Opens the report dialog in the app')}
               />
             ))}
           </ul>
@@ -443,6 +462,10 @@ export default function DesignPage() {
             />
           ))}
         </div>
+      </Section>
+
+      <Section title="Safety (report)">
+        <ReportDemo />
       </Section>
 
       <Section title="Cards">

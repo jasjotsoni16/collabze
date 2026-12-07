@@ -39,6 +39,11 @@ class ChatStore {
                 .param("now", utc(now)).update();
     }
 
+    Optional<Row> findById(UUID id) {
+        return jdbc.sql("select " + COLUMNS + " from chat_messages where id = :id").param("id", id)
+                .query(Row.class).optional();
+    }
+
     Optional<Row> find(UUID teamId, UUID id) {
         return jdbc.sql("select " + COLUMNS + " from chat_messages where id = :id and team_id = :teamId")
                 .param("id", id).param("teamId", teamId).query(Row.class).optional();

@@ -28,7 +28,8 @@ export function slotsLabel(filled: number, slots: number): string {
 
 /** "Aisha Khan" -> "AK": first and last initial for avatar fallbacks. */
 export function initials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean)
+  // Words that start with a letter or digit: "Sam (demo)" is "S", not "S(".
+  const parts = name.trim().split(/\s+/).filter((part) => /^[\p{L}\p{N}]/u.test(part))
   if (parts.length === 0) return '?'
   const first = parts[0][0] ?? ''
   const last = parts.length > 1 ? (parts[parts.length - 1][0] ?? '') : ''

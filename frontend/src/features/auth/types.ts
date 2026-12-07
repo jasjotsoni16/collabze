@@ -10,6 +10,8 @@ export interface UserAccount {
   hoursPerWeek: number | null
   emailVerified: boolean
   onboarded: boolean
+  /** The shared demo account ("Try the demo"); its password can't be changed. */
+  demo?: boolean
 }
 
 /** Body of every response that signs the user in. The refresh token travels separately, in an HttpOnly cookie. */
